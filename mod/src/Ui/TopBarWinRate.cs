@@ -28,7 +28,7 @@ public sealed class TopBarWinRate : IDisposable
 
     private double? _pwin;
     private double? _renderedPwin = double.NaN;
-    private bool? _renderedZh;
+    private Labels.UiLanguage? _renderedLang;
     private bool _enabled;
 
     public bool Enabled
@@ -84,7 +84,7 @@ public sealed class TopBarWinRate : IDisposable
                     _prefixLabel = null;
                     _valueLabel = null;
                     _renderedPwin = double.NaN;
-                    _renderedZh = null;
+                    _renderedLang = null;
                 }
                 return;
             }
@@ -125,7 +125,7 @@ public sealed class TopBarWinRate : IDisposable
         _prefixLabel = null;
         _valueLabel = null;
         _renderedPwin = double.NaN;
-        _renderedZh = null;
+        _renderedLang = null;
 
         Container? right = topBar.RightContainer;
         if (right == null || !GodotObject.IsInstanceValid(right) || right.GetChildCount() == 0)
@@ -229,11 +229,11 @@ public sealed class TopBarWinRate : IDisposable
         {
             return;
         }
-        bool zh = Labels.Chinese;
-        if (_renderedZh != zh)
+        Labels.UiLanguage lang = Labels.Language;
+        if (_renderedLang != lang)
         {
-            _renderedZh = zh;
-            _prefixLabel.Text = zh ? "胜率" : "Win";
+            _renderedLang = lang;
+            _prefixLabel.Text = Labels.T("胜率", "Win", "승률");
         }
         bool samePwin = (_pwin.HasValue == _renderedPwin.HasValue)
             && (!_pwin.HasValue || (double.IsFinite(_renderedPwin!.Value) && Math.Abs(_pwin.Value - _renderedPwin.Value) < 1e-4));

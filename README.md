@@ -162,7 +162,7 @@ Most timing & behavior settings can be adjusted live in-game via **`F11`** (or t
 | `models_dir` | `""` (auto) | Custom directory for `.pt` checkpoints (empty = `%LOCALAPPDATA%\SpireAdvisor\models`) |
 | `selected_model` | `"auto"` | `"auto"` (auto-match by character) or a manually pinned `.pt` filename (changeable live in `F11` Settings) |
 | `server_device` / `server_python` | `"auto"` / `""` | Device (`auto`/`cuda`/`mps`/`cpu`) & optional explicit `python.exe`/`python3` override for managed server |
-| `language` | `"auto"` | `"auto"` (follow game language), `"zh"`, or `"en"` |
+| `language` | `"auto"` | `"auto"` (follow game language: Chinese → `zh`, Korean → `ko`, others → `en`), `"zh"`, `"en"`, or `"ko"` (한국어) |
 | `scan_interval_ms` | `100` | Decision-point scan interval in ms |
 | `top_n` | `8` | Max ranked actions shown in HUD |
 | `highlight_key` / `detail_key` / `toggle_key` / `assist_key` / `autoplay_key` / `settings_key` | `F6` / `F7` / `F8` / `F9` / `F10` / `F11` | Hotkeys (Godot `Key` names) |

@@ -442,7 +442,7 @@ public sealed class Highlighter
         {
             return;
         }
-        bool zh = Labels.Chinese;
+        static string L(string zh, string en, string ko) => Labels.T(zh, en, ko);
         HashSet<Control> taken = new HashSet<Control>();
         for (int rank = 0; rank < ranked.Count; rank++)
         {
@@ -466,8 +466,8 @@ public sealed class Highlighter
                 m.Role = t.Role;
                 string pct = (ranked[rank].prob * 100).ToString(ranked[rank].prob >= 0.995 ? "0" : "0.0") + "%";
                 m.Badge.Text = t.Role == 1
-                    ? (zh ? "目标" : "target")
-                    : rank == 0 ? (auto ? (zh ? "自动 " : "auto ") : (zh ? "推荐 " : "best ")) + pct : (rank + 1) + "  " + pct;
+                    ? L("目标", "target", "대상")
+                    : rank == 0 ? (auto ? L("自动 ", "auto ", "자동 ") : L("推荐 ", "best ", "추천 ")) + pct : (rank + 1) + "  " + pct;
                 Color c = rank == 0 ? Hud.Gold : new Color(0.55f, 0.80f, 0.86f);
                 m.Style.BorderColor = t.Role == 1 ? new Color(0.92f, 0.43f, 0.35f) : c;
                 m.Style.BgColor = rank == 0 && t.Role == 0 ? new Color(Hud.Gold, 0.10f) : new Color(0, 0, 0, 0);

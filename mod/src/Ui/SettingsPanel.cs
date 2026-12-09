@@ -124,8 +124,6 @@ public sealed class SettingsPanel
             }
         };
 
-        bool zh = Labels.Chinese;
-
         _layer = new CanvasLayer { Layer = 95, Name = "SpireAdvisorSettings", Visible = false };
         parent.AddChild(_layer);
 
@@ -157,7 +155,7 @@ public sealed class SettingsPanel
         head.AddThemeConstantOverride("separation", (int)(8 * _scale));
         root.AddChild(head);
 
-        MakeLabel(head, zh ? "⚙ SpireAdvisor 设置与时长调节" : "⚙ SpireAdvisor Settings & Timings", 17, Hud.Gold, bold: true);
+        MakeLabel(head, Labels.T("⚙ SpireAdvisor 设置与时长调节", "⚙ SpireAdvisor Settings & Timings", "⚙ SpireAdvisor 설정·타이밍"), 17, Hud.Gold, bold: true);
         Control headSpacer = new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
         head.AddChild(headSpacer);
         MakeLabel(head, $"{cfg.SettingsKey} / Esc", 12, Hud.GoldDim);
@@ -172,16 +170,16 @@ public sealed class SettingsPanel
         presetRow.AddThemeConstantOverride("separation", (int)(6 * _scale));
         root.AddChild(presetRow);
 
-        Label presetTitle = MakeLabel(presetRow, zh ? "节奏预设:" : "Presets:", 13, Hud.Gold, bold: true);
+        Label presetTitle = MakeLabel(presetRow, Labels.T("节奏预设:", "Presets:", "프리셋:"), 13, Hud.Gold, bold: true);
         presetTitle.CustomMinimumSize = new Vector2(76 * _scale, 0);
 
-        AddPresetButton(presetRow, zh ? "极速" : "Fast",
+        AddPresetButton(presetRow, Labels.T("极速", "Fast", "초고속"),
             combat: 280, endTurn: 350, cardSel: 450, map: 900, macro: 700, shopOpen: 450, autoProc: 250, gameOver: 2500, menuStart: 1500);
-        AddPresetButton(presetRow, zh ? "标准 (默认)" : "Standard",
+        AddPresetButton(presetRow, Labels.T("标准 (默认)", "Standard", "표준 (기본)"),
             combat: 650, endTurn: 800, cardSel: 900, map: 1500, macro: 1500, shopOpen: 800, autoProc: 500, gameOver: 4000, menuStart: 2500);
-        AddPresetButton(presetRow, zh ? "舒适观赏" : "Watchable",
+        AddPresetButton(presetRow, Labels.T("舒适观赏", "Watchable", "편안한 관전"),
             combat: 1000, endTurn: 1200, cardSel: 1400, map: 2400, macro: 2200, shopOpen: 1100, autoProc: 750, gameOver: 5000, menuStart: 3000);
-        AddPresetButton(presetRow, zh ? "慢速解说" : "Slow",
+        AddPresetButton(presetRow, Labels.T("慢速解说", "Slow", "느린 해설"),
             combat: 1500, endTurn: 1800, cardSel: 2000, map: 3500, macro: 3200, shopOpen: 1500, autoProc: 1000, gameOver: 6500, menuStart: 4000);
 
         // ---- Scrollable Settings Body (prevents overflow on 720p / scaled HUDs) ----
@@ -211,18 +209,18 @@ public sealed class SettingsPanel
         _modelHoverStyle = MakeStyle(new Color(Hud.Gold, 0.16f), new Color(Hud.Gold, 0.78f), 6, 8, 4);
         _modelFailedStyle = MakeStyle(new Color(Hud.Bad, 0.10f), new Color(Hud.Bad, 0.45f), 6, 8, 4);
 
-        AddSectionHeader(body, zh ? "模型选择（自动按角色 / 手动指定）" : "Model Selection (Auto / Manual)");
+        AddSectionHeader(body, Labels.T("模型选择（自动按角色 / 手动指定）", "Model Selection (Auto / Manual)", "모델 선택 (캐릭터별 자동 / 수동)"));
 
         HBoxContainer modelHeadRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         modelHeadRow.AddThemeConstantOverride("separation", (int)(6 * _scale));
         body.AddChild(modelHeadRow);
 
-        _modelInfoLabel = MakeLabel(modelHeadRow, zh ? "当前模型: 读取中…" : "Active model: loading…", 12, Hud.Cream);
+        _modelInfoLabel = MakeLabel(modelHeadRow, Labels.T("当前模型: 读取中…", "Active model: loading…", "현재 모델: 불러오는 중…"), 12, Hud.Cream);
         _modelInfoLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _modelInfoLabel.ClipText = true;
         _modelInfoLabel.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
 
-        Button refreshModelsBtn = MakeButton(modelHeadRow, zh ? "🔄 刷新列表" : "🔄 Refresh", 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
+        Button refreshModelsBtn = MakeButton(modelHeadRow, Labels.T("🔄 刷新列表", "🔄 Refresh", "🔄 새로고침"), 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
         refreshModelsBtn.Pressed += () => RefreshModelsRequested?.Invoke();
 
         _modelWarnLabel = MakeLabel(body, "", 12, Hud.Mid, bold: true);
@@ -237,24 +235,24 @@ public sealed class SettingsPanel
         _modelListBox.AddThemeConstantOverride("separation", (int)(4 * _scale));
         body.AddChild(_modelListBox);
 
-        _modelEmptyLabel = MakeLabel(body, zh ? "模型目录暂无 .pt 文件，请放入权重后点击「刷新列表」" : "No .pt files found; add weights and click Refresh", 12, Hud.Muted);
+        _modelEmptyLabel = MakeLabel(body, Labels.T("模型目录暂无 .pt 文件，请放入权重后点击「刷新列表」", "No .pt files found; add weights and click Refresh", "모델 폴더에 .pt 파일 없음. 가중치를 넣고 '새로고침'을 누르세요"), 12, Hud.Muted);
         _modelEmptyLabel.Visible = false;
 
         // ---- Section 1: Quick Toggles ----
-        AddSectionHeader(body, zh ? "功能开关" : "Feature Toggles");
+        AddSectionHeader(body, Labels.T("功能开关", "Feature Toggles", "기능 켜기/끄기"));
         HBoxContainer toggleRow1 = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         toggleRow1.AddThemeConstantOverride("separation", (int)(8 * _scale));
         body.AddChild(toggleRow1);
 
-        AddTogglePill(toggleRow1, zh ? $"自动爬塔 ({cfg.AutoplayKey})" : $"Auto-Play ({cfg.AutoplayKey})",
+        AddTogglePill(toggleRow1, Labels.T($"自动爬塔 ({cfg.AutoplayKey})", $"Auto-Play ({cfg.AutoplayKey})", $"자동 플레이 ({cfg.AutoplayKey})"),
             _getAutoplayEnabled,
             v => { _setAutoplayEnabled(v); Changed?.Invoke(); });
 
-        AddTogglePill(toggleRow1, zh ? $"画面高亮 ({cfg.HighlightKey})" : $"Highlights ({cfg.HighlightKey})",
+        AddTogglePill(toggleRow1, Labels.T($"画面高亮 ({cfg.HighlightKey})", $"Highlights ({cfg.HighlightKey})", $"화면 하이라이트 ({cfg.HighlightKey})"),
             () => _cfg.HighlightEnabled,
             v => { _cfg.HighlightEnabled = v; NotifyChanged(immediateSave: true); });
 
-        AddTogglePill(toggleRow1, zh ? $"单步辅助 ({cfg.AssistKey})" : $"Assist ({cfg.AssistKey})",
+        AddTogglePill(toggleRow1, Labels.T($"单步辅助 ({cfg.AssistKey})", $"Assist ({cfg.AssistKey})", $"단계별 보조 ({cfg.AssistKey})"),
             () => _cfg.AssistClickEnabled,
             v => { _cfg.AssistClickEnabled = v; NotifyChanged(immediateSave: true); });
 
@@ -262,15 +260,15 @@ public sealed class SettingsPanel
         toggleRow2.AddThemeConstantOverride("separation", (int)(8 * _scale));
         body.AddChild(toggleRow2);
 
-        AddTogglePill(toggleRow2, zh ? "结算后自动开新局" : "Auto-Restart After Run",
+        AddTogglePill(toggleRow2, Labels.T("结算后自动开新局", "Auto-Restart After Run", "런 종료 후 자동 재시작"),
             () => _cfg.AutoplayAutoRestart,
             v => { _cfg.AutoplayAutoRestart = v; NotifyChanged(immediateSave: true); });
 
-        AddTogglePill(toggleRow2, zh ? "自动运行时后台保活" : "Background Keep-Alive",
+        AddTogglePill(toggleRow2, Labels.T("自动运行时后台保活", "Background Keep-Alive", "자동 실행 시 백그라운드 유지"),
             () => _cfg.BackgroundKeepAlive,
             v => { _cfg.BackgroundKeepAlive = v; NotifyChanged(immediateSave: true); });
 
-        AddTogglePill(toggleRow2, zh ? "顶栏实时胜率" : "Top-Bar Win Rate",
+        AddTogglePill(toggleRow2, Labels.T("顶栏实时胜率", "Top-Bar Win Rate", "상단 바 실시간 승률"),
             () => _cfg.ShowTopbarWinrate,
             v => { _cfg.ShowTopbarWinrate = v; NotifyChanged(immediateSave: true); });
 
@@ -280,7 +278,7 @@ public sealed class SettingsPanel
             srvRow.AddThemeConstantOverride("separation", (int)(6 * _scale));
             body.AddChild(srvRow);
 
-            AddTogglePill(srvRow, zh ? "自动启停本地服务" : "Auto Server",
+            AddTogglePill(srvRow, Labels.T("自动启停本地服务", "Auto Server", "추론 서버 자동 관리"),
                 () => _cfg.AutoManageServer,
                 v =>
                 {
@@ -289,13 +287,13 @@ public sealed class SettingsPanel
                     NotifyChanged(immediateSave: true);
                 });
 
-            Button openModels = MakeButton(srvRow, zh ? "📂 模型目录" : "📂 Models", 12, new Color(Hud.Gold, 0.12f), new Color(Hud.Gold, 0.55f), Hud.Gold);
+            Button openModels = MakeButton(srvRow, Labels.T("📂 模型目录", "📂 Models", "📂 모델 폴더"), 12, new Color(Hud.Gold, 0.12f), new Color(Hud.Gold, 0.55f), Hud.Gold);
             openModels.Pressed += _server.OpenModelsFolder;
 
-            Button restartSrv = MakeButton(srvRow, zh ? "🔄 重启服务" : "🔄 Restart", 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
+            Button restartSrv = MakeButton(srvRow, Labels.T("🔄 重启服务", "🔄 Restart", "🔄 서버 재시작"), 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
             restartSrv.Pressed += _server.RequestRestart;
 
-            Button dlModels = MakeButton(srvRow, zh ? "🌐 下载权重" : "🌐 Weights", 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
+            Button dlModels = MakeButton(srvRow, Labels.T("🌐 下载权重", "🌐 Weights", "🌐 가중치 다운로드"), 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.GoldDim, 0.60f), Hud.Cream);
             dlModels.Pressed += _server.OpenDownloadPage;
         }
 
@@ -304,13 +302,13 @@ public sealed class SettingsPanel
         restartModeRow.AddThemeConstantOverride("separation", (int)(8 * _scale));
         body.AddChild(restartModeRow);
 
-        (string Id, string Zh, string En)[] modeOpts =
+        (string Id, string Zh, string En, string Ko)[] modeOpts =
         {
-            ("AUTO", "跟随上局", "Follow Last"),
-            ("STANDARD", "标准", "Standard"),
-            ("DREAD", "恐惧", "Dread"),
+            ("AUTO", "跟随上局", "Follow Last", "이전 런 따라가기"),
+            ("STANDARD", "标准", "Standard", "표준"),
+            ("DREAD", "恐惧", "Dread", "공포"),
         };
-        AddCycleSelector(restartModeRow, zh ? "重开模式:" : "Restart Mode:", modeOpts.Length,
+        AddCycleSelector(restartModeRow, Labels.T("重开模式:", "Restart Mode:", "재시작 모드:"), modeOpts.Length,
             () =>
             {
                 string cur = Config.NormalizeAutoplayGameMode(_cfg.AutoplayGameMode);
@@ -325,23 +323,23 @@ public sealed class SettingsPanel
                 _cfg.AutoplayGameMode = modeOpts[idx].Id;
                 NotifyChanged(immediateSave: true);
             },
-            idx => zh ? modeOpts[idx].Zh : modeOpts[idx].En);
+            idx => Labels.T(modeOpts[idx].Zh, modeOpts[idx].En, modeOpts[idx].Ko));
 
         HBoxContainer restartRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         restartRow.AddThemeConstantOverride("separation", (int)(8 * _scale));
         body.AddChild(restartRow);
 
-        (string Id, string Zh, string En)[] charOpts =
+        (string Id, string Zh, string En, string Ko)[] charOpts =
         {
-            ("AUTO", "跟随上局", "Follow Last"),
-            ("IRONCLAD", "铁甲战士", "Ironclad"),
-            ("SILENT", "静默猎手", "Silent"),
-            ("DEFECT", "故障机器人", "Defect"),
-            ("FOOL", "愚者", "Fool"),
-            ("REGENT", "储君", "Regent"),
-            ("NECROBINDER", "亡灵契约师", "Necrobinder"),
+            ("AUTO", "跟随上局", "Follow Last", "이전 런 따라가기"),
+            ("IRONCLAD", "铁甲战士", "Ironclad", "아이언클래드"),
+            ("SILENT", "静默猎手", "Silent", "사일런트"),
+            ("DEFECT", "故障机器人", "Defect", "디펙트"),
+            ("FOOL", "愚者", "Fool", "바보"),
+            ("REGENT", "储君", "Regent", "리젠트"),
+            ("NECROBINDER", "亡灵契约师", "Necrobinder", "네크로바인더"),
         };
-        AddCycleSelector(restartRow, zh ? "重开角色:" : "Restart Char:", charOpts.Length,
+        AddCycleSelector(restartRow, Labels.T("重开角色:", "Restart Char:", "재시작 캐릭터:"), charOpts.Length,
             () =>
             {
                 string cur = (_cfg.AutoplayCharacter ?? "AUTO").Trim().ToUpperInvariant();
@@ -356,92 +354,92 @@ public sealed class SettingsPanel
                 _cfg.AutoplayCharacter = charOpts[idx].Id;
                 NotifyChanged(immediateSave: true);
             },
-            idx => zh ? charOpts[idx].Zh : charOpts[idx].En);
+            idx => Labels.T(charOpts[idx].Zh, charOpts[idx].En, charOpts[idx].Ko));
 
-        AddCycleSelector(restartRow, zh ? "重开进阶:" : "Ascension:", 12,
+        AddCycleSelector(restartRow, Labels.T("重开进阶:", "Ascension:", "재시작 승천:"), 12,
             () => Math.Clamp(_cfg.AutoplayAscension, -1, 10) + 1,
             idx =>
             {
                 _cfg.AutoplayAscension = idx - 1;
                 NotifyChanged(immediateSave: true);
             },
-            idx => idx == 0 ? (zh ? "跟随上局" : "Follow Last") : $"A{idx - 1}");
+            idx => idx == 0 ? Labels.T("跟随上局", "Follow Last", "이전 런 따라가기") : $"A{idx - 1}");
 
         // ---- Section 2: Combat & Action Delays ----
-        AddSectionHeader(body, zh ? "战斗与操作时长（毫秒 / 秒）" : "Combat & Action Delays (ms / s)");
+        AddSectionHeader(body, Labels.T("战斗与操作时长（毫秒 / 秒）", "Combat & Action Delays (ms / s)", "전투 및 조작 지연 (ms / 초)"));
 
         AddTimerRow(body,
-            zh ? "战斗出牌 / 用药间隔" : "Combat Card / Potion",
+            Labels.T("战斗出牌 / 用药间隔", "Combat Card / Potion", "전투 카드 / 포션 간격"),
             50, 5000, 15000, 50,
             () => _cfg.AutoplayDelayCombatCardMs,
             v => _cfg.AutoplayDelayCombatCardMs = v);
 
         AddTimerRow(body,
-            zh ? "战斗结束回合延迟" : "Combat End Turn",
+            Labels.T("战斗结束回合延迟", "Combat End Turn", "전투 턴 종료 지연"),
             50, 5000, 15000, 50,
             () => _cfg.AutoplayDelayCombatEndTurnMs,
             v => _cfg.AutoplayDelayCombatEndTurnMs = v);
 
         AddTimerRow(body,
-            zh ? "选牌界面每步延迟" : "Card Select Pick",
+            Labels.T("选牌界面每步延迟", "Card Select Pick", "카드 선택 단계별 지연"),
             50, 5000, 15000, 50,
             () => _cfg.AutoplayDelayCardSelectMs,
             v => _cfg.AutoplayDelayCardSelectMs = v);
 
         AddTimerRow(body,
-            zh ? "选地图路线延迟" : "Map Node Travel",
+            Labels.T("选地图路线延迟", "Map Node Travel", "지도 경로 선택 지연"),
             50, 10000, 30000, 100,
             () => _cfg.AutoplayDelayMapMs,
             v => _cfg.AutoplayDelayMapMs = v);
 
         AddTimerRow(body,
-            zh ? "商店 / 事件 / 火堆 / 奖励延迟" : "Shop / Event / Rest / Reward",
+            Labels.T("商店 / 事件 / 火堆 / 奖励延迟", "Shop / Event / Rest / Reward", "상점 / 이벤트 / 휴식처 / 보상 지연"),
             50, 10000, 30000, 100,
             () => _cfg.AutoplayDelayMacroMs,
             v => _cfg.AutoplayDelayMacroMs = v);
 
         AddTimerRow(body,
-            zh ? "打开商店货架等待" : "Shop Inventory Open Wait",
+            Labels.T("打开商店货架等待", "Shop Inventory Open Wait", "상점 진열대 열기 대기"),
             100, 5000, 15000, 50,
             () => _cfg.AutoplayDelayShopOpenMs,
             v => _cfg.AutoplayDelayShopOpenMs = v);
 
         AddTimerRow(body,
-            zh ? "自动推进 / 拾金币延迟" : "Auto-Proceed & Gold",
+            Labels.T("自动推进 / 拾金币延迟", "Auto-Proceed & Gold", "자동 진행 / 골드 획득 지연"),
             50, 5000, 15000, 50,
             () => _cfg.AutoplayDelayAutoProceedMs,
             v => _cfg.AutoplayDelayAutoProceedMs = v);
 
         // ---- Section 3: Flow, Scan & Safety Timers ----
-        AddSectionHeader(body, zh ? "结算、扫描与保护时长" : "Flow, Scan & Protection Timers");
+        AddSectionHeader(body, Labels.T("结算、扫描与保护时长", "Flow, Scan & Protection Timers", "결산, 스캔 및 보호 시간"));
 
         AddTimerRow(body,
-            zh ? "结算界面停留时长" : "Game Over Summary Pause",
+            Labels.T("结算界面停留时长", "Game Over Summary Pause", "결산 화면 표시 시간"),
             500, 20000, 30000, 250,
             () => _cfg.AutoplayDelayGameOverMs,
             v => _cfg.AutoplayDelayGameOverMs = v);
 
         AddTimerRow(body,
-            zh ? "主菜单自动开局等待" : "Main Menu Auto-Start Wait",
+            Labels.T("主菜单自动开局等待", "Main Menu Auto-Start Wait", "메인 메뉴 자동 시작 대기"),
             500, 15000, 30000, 250,
             () => _cfg.AutoplayDelayMenuStartMs,
             v => _cfg.AutoplayDelayMenuStartMs = v);
 
         AddTimerRow(body,
-            zh ? "决策画面扫描间隔" : "Decision Scan Interval",
+            Labels.T("决策画面扫描间隔", "Decision Scan Interval", "결정 화면 스캔 간격"),
             30, 1000, 2000, 10,
             () => _cfg.ScanIntervalMs,
             v => _cfg.ScanIntervalMs = v);
 
         AddTimerRow(body,
-            zh ? "防悬浮窗遮挡延迟 (0=关)" : "Hover Tooltip Clear (0=Off)",
+            Labels.T("防悬浮窗遮挡延迟 (0=关)", "Hover Tooltip Clear (0=Off)", "툴팁 가림 방지 지연 (0=끔)"),
             0, 5000, 10000, 100,
             () => _cfg.AutoplayHoverClearMs,
             v => _cfg.AutoplayHoverClearMs = v,
-            zeroLabel: zh ? "关闭" : "Off");
+            zeroLabel: Labels.T("关闭", "Off", "끔"));
 
         AddTimerRow(body,
-            zh ? "防连点冷却时长" : "Anti-Double-Click Guard",
+            Labels.T("防连点冷却时长", "Anti-Double-Click Guard", "연속 클릭 방지 대기"),
             500, 10000, 15000, 250,
             () => _cfg.AutoplayDoubleClickGuardMs,
             v => _cfg.AutoplayDoubleClickGuardMs = v);
@@ -455,10 +453,10 @@ public sealed class SettingsPanel
         _statusLabel = MakeLabel(foot, DefaultStatusText(), 12, Hud.Muted);
         _statusLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 
-        Button resetBtn = MakeButton(foot, zh ? "恢复默认" : "Reset Defaults", 13, new Color(Hud.Bad, 0.14f), new Color(Hud.Bad, 0.55f), Hud.Cream);
+        Button resetBtn = MakeButton(foot, Labels.T("恢复默认", "Reset Defaults", "기본값 복원"), 13, new Color(Hud.Bad, 0.14f), new Color(Hud.Bad, 0.55f), Hud.Cream);
         resetBtn.Pressed += ResetDefaults;
 
-        Button closeBtn = MakeButton(foot, zh ? "关闭" : "Close", 13, new Color(Hud.Gold, 0.18f), new Color(Hud.Gold, 0.80f), Hud.Gold);
+        Button closeBtn = MakeButton(foot, Labels.T("关闭", "Close", "닫기"), 13, new Color(Hud.Gold, 0.18f), new Color(Hud.Gold, 0.80f), Hud.Gold);
         closeBtn.CustomMinimumSize = new Vector2(76 * _scale, 0);
         closeBtn.Pressed += Hide;
 
@@ -467,7 +465,7 @@ public sealed class SettingsPanel
     }
 
     private static string DefaultStatusText() =>
-        Labels.Chinese ? "拖动面板顶部可移动 · 所有修改实时生效并自动保存" : "Drag panel to move · Changes apply live & auto-save";
+        Labels.T("拖动面板顶部可移动 · 所有修改实时生效并自动保存", "Drag panel to move · Changes apply live & auto-save", "상단을 끌어 이동 · 변경 즉시 적용·자동 저장");
 
     public void Toggle()
     {
@@ -496,28 +494,28 @@ public sealed class SettingsPanel
         string? warningText,
         bool warningSevere)
     {
-        bool zh = Labels.Chinese;
         bool isAuto = !string.Equals(selectionMode, "manual", StringComparison.OrdinalIgnoreCase);
 
         if (switching)
         {
-            _modelInfoLabel.Text = zh ? "⏳ 正在切换并加载模型，请稍候…" : "⏳ Switching & loading model…";
+            _modelInfoLabel.Text = Labels.T("⏳ 正在切换并加载模型，请稍候…", "⏳ Switching & loading model…", "⏳ 모델 전환 및 로딩 중…");
             _modelInfoLabel.AddThemeColorOverride("font_color", Hud.Mid);
         }
         else if (!string.IsNullOrEmpty(activeModelFile))
         {
             string charTag = string.IsNullOrEmpty(activeModelChar)
-                ? (zh ? "未识别角色" : "Unknown role")
+                ? Labels.T("未识别角色", "Unknown role", "알 수 없는 캐릭터")
                 : Labels.CharacterName(activeModelChar);
-            string modeTag = isAuto ? (zh ? "自动匹配" : "Auto") : (zh ? "手动固定" : "Manual");
-            _modelInfoLabel.Text = zh
-                ? $"当前: {activeModelFile} [{charTag}] · {modeTag}"
-                : $"Active: {activeModelFile} [{charTag}] · {modeTag}";
+            string modeTag = isAuto ? Labels.T("自动匹配", "Auto", "자동 매칭") : Labels.T("手动固定", "Manual", "수동 고정");
+            _modelInfoLabel.Text = Labels.T(
+                $"当前: {activeModelFile} [{charTag}] · {modeTag}",
+                $"Active: {activeModelFile} [{charTag}] · {modeTag}",
+                $"현재: {activeModelFile} [{charTag}] · {modeTag}");
             _modelInfoLabel.AddThemeColorOverride("font_color", isAuto ? Hud.Good : Hud.Gold);
         }
         else
         {
-            _modelInfoLabel.Text = zh ? "当前: 未连接推理服务" : "Active: server not connected";
+            _modelInfoLabel.Text = Labels.T("当前: 未连接推理服务", "Active: server not connected", "현재: 추론 서버 미연결");
             _modelInfoLabel.AddThemeColorOverride("font_color", Hud.Muted);
         }
 
@@ -569,8 +567,8 @@ public sealed class SettingsPanel
         autoBtn.Disabled = switching;
         _modelTargets.Add("auto");
         autoBtn.Text = isAuto
-            ? (zh ? "★ 自动按角色匹配 (Auto)  ● 当前启用" : "★ Auto-Match by Character (Auto)  ● Active")
-            : (zh ? "☆ 切换回自动按角色匹配 (Auto)" : "☆ Switch to Auto-Match by Character (Auto)");
+            ? Labels.T("★ 自动按角色匹配 (Auto)  ● 当前启用", "★ Auto-Match by Character (Auto)  ● Active", "★ 캐릭터별 자동 매칭 (Auto)  ● 사용 중")
+            : Labels.T("☆ 切换回自动按角色匹配 (Auto)", "☆ Switch to Auto-Match by Character (Auto)", "☆ 캐릭터별 자동 매칭으로 전환 (Auto)");
         autoBtn.AddThemeColorOverride("font_color", isAuto ? Hud.Good : Hud.Cream);
         autoBtn.AddThemeStyleboxOverride("normal", isAuto ? _modelAutoActiveStyle : _modelIdleStyle);
         autoBtn.AddThemeStyleboxOverride("hover", _modelHoverStyle);
@@ -591,19 +589,19 @@ public sealed class SettingsPanel
                 && !string.Equals(runChar, m.Character, StringComparison.OrdinalIgnoreCase);
 
             string roleTag = string.IsNullOrEmpty(m.Character)
-                ? (zh ? "[未识别]" : "[?]")
+                ? Labels.T("[未识别]", "[?]", "[미확인]")
                 : "[" + Labels.CharacterName(m.Character) + "]";
             string prefix = m.Active ? "▶ " : "   ";
             string suffix = m.Failed
-                ? (zh ? "  [加载失败]" : "  [Failed]")
+                ? Labels.T("  [加载失败]", "  [Failed]", "  [로드 실패]")
                 : isPinnedHere
-                    ? (zh ? "  [已手动固定]" : "  [Pinned]")
+                    ? Labels.T("  [已手动固定]", "  [Pinned]", "  [수동 고정됨]")
                     : m.Active
-                        ? (zh ? "  [当前运行]" : "  [Active]")
+                        ? Labels.T("  [当前运行]", "  [Active]", "  [실행 중]")
                         : "";
             string displayName = string.Equals(m.Id, m.File, StringComparison.Ordinal) ? m.File : m.Id;
             bool mentionsDread = displayName.Contains("dread", StringComparison.OrdinalIgnoreCase) || displayName.Contains("恐惧");
-            string dreadTag = m.IsDread && !mentionsDread ? (zh ? " [恐惧]" : " [Dread]") : "";
+            string dreadTag = m.IsDread && !mentionsDread ? Labels.T(" [恐惧]", " [Dread]", " [공포]") : "";
             btn.Text = $"{prefix}{roleTag} {displayName}{dreadTag}{suffix}";
 
             if (m.Failed)
@@ -840,7 +838,7 @@ public sealed class SettingsPanel
         void Sync()
         {
             bool on = getter();
-            string state = Labels.Chinese ? (on ? "● 开" : "○ 关") : (on ? "● ON" : "○ OFF");
+            string state = on ? Labels.T("● 开", "● ON", "● 켜짐") : Labels.T("○ 关", "○ OFF", "○ 꺼짐");
             b.Text = $"{label}  {state}";
             b.AddThemeColorOverride("font_color", on ? Hud.Good : Hud.Muted);
             b.AddThemeColorOverride("font_hover_color", on ? Hud.Good : Hud.Cream);
@@ -1031,7 +1029,7 @@ public sealed class SettingsPanel
         RefreshFromConfig();
         NotifyChanged(immediateSave: true);
         SelectModelRequested?.Invoke(_cfg.SelectedModel);
-        _statusLabel.Text = Labels.Chinese ? "✓ 已恢复默认设置并保存" : "✓ Defaults restored & saved";
+        _statusLabel.Text = Labels.T("✓ 已恢复默认设置并保存", "✓ Defaults restored & saved", "✓ 기본값 복원·저장됨");
         _statusLabel.AddThemeColorOverride("font_color", Hud.Good);
         _savedToastUntilMs = _lastTickMs + 2400;
     }
@@ -1062,14 +1060,14 @@ public sealed class SettingsPanel
         {
             _cfg.ClampTimings();
             _cfg.Save(_configPath);
-            _statusLabel.Text = Labels.Chinese ? "✓ 设置已实时生效并保存" : "✓ Settings applied & saved";
+            _statusLabel.Text = Labels.T("✓ 设置已实时生效并保存", "✓ Settings applied & saved", "✓ 설정이 적용·저장됨");
             _statusLabel.AddThemeColorOverride("font_color", Hud.Good);
             _savedToastUntilMs = _lastTickMs + 2000;
         }
         catch (Exception e)
         {
             Log.Warn("settings save failed: " + e.Message);
-            _statusLabel.Text = (Labels.Chinese ? "保存失败: " : "Save failed: ") + e.Message;
+            _statusLabel.Text = Labels.T("保存失败: ", "Save failed: ", "저장 실패: ") + e.Message;
             _statusLabel.AddThemeColorOverride("font_color", Hud.Bad);
         }
     }

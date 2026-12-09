@@ -206,10 +206,9 @@ public sealed class Hud
 
     public void SetKeysHint(string detail, string toggle, string settings = "F11")
     {
-        bool zh = SpireAdvisor.Decisions.Labels.Chinese;
-        _keys.Text = zh ? $"{detail} 详情 · {toggle} 隐藏" : $"{detail} details · {toggle} hide";
-        _settingsBtn.Text = zh ? $"⚙ 设置({settings})" : $"⚙ Settings({settings})";
-        _settingsBtn.TooltipText = zh ? $"打开 SpireAdvisor 时长与偏好设置 ({settings})" : $"Open SpireAdvisor timing & preferences ({settings})";
+        _keys.Text = SpireAdvisor.Decisions.Labels.T($"{detail} 详情 · {toggle} 隐藏", $"{detail} details · {toggle} hide", $"{detail} 상세 · {toggle} 숨기기");
+        _settingsBtn.Text = SpireAdvisor.Decisions.Labels.T($"⚙ 设置({settings})", $"⚙ Settings({settings})", $"⚙ 설정({settings})");
+        _settingsBtn.TooltipText = SpireAdvisor.Decisions.Labels.T($"打开 SpireAdvisor 时长与偏好设置 ({settings})", $"Open SpireAdvisor timing & preferences ({settings})", $"SpireAdvisor 시간·환경 설정 열기 ({settings})");
     }
 
     private Button MakeHeaderButton(Control parent, string text)
@@ -444,13 +443,13 @@ public sealed class Hud
 
     public void SetMetrics(double? pwin, double? value, double? hp, double? floors, double? ms)
     {
-        bool zh = SpireAdvisor.Decisions.Labels.Chinese;
-        _win.Text = pwin.HasValue ? (zh ? "胜率 " : "P(win) ") + (pwin.Value * 100).ToString("0.0") + "%" : (zh ? "胜率 —" : "P(win) —");
+        static string L(string zh, string en, string ko) => SpireAdvisor.Decisions.Labels.T(zh, en, ko);
+        _win.Text = pwin.HasValue ? L("胜率 ", "P(win) ", "승률 ") + (pwin.Value * 100).ToString("0.0") + "%" : L("胜率 —", "P(win) —", "승률 —");
         _win.AddThemeColorOverride("font_color", pwin.HasValue ? WinColor(pwin.Value) : Muted);
         _value.Text = value.HasValue ? "V " + value.Value.ToString("0.000") : "";
         _hp.Visible = hp.HasValue;
-        _hp.Text = hp.HasValue ? (zh ? "战后HP " : "HP after ") + (hp.Value * 100).ToString("0") + "%" : "";
-        _floors.Text = floors.HasValue ? (zh ? "剩余 " : "floors ") + floors.Value.ToString("0.0") + (zh ? " 层" : "") : "";
+        _hp.Text = hp.HasValue ? L("战后HP ", "HP after ", "전투 후 HP ") + (hp.Value * 100).ToString("0") + "%" : "";
+        _floors.Text = floors.HasValue ? L("剩余 ", "floors ", "남은 층 ") + floors.Value.ToString("0.0") + L(" 层", "", "") : "";
         _latency.Text = ms.HasValue ? ms.Value.ToString("0") + " ms" : "";
     }
 
