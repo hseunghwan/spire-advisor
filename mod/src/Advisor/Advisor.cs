@@ -268,7 +268,7 @@ public sealed class AdvisorLoop : IDisposable
         {
             if (_shownState == ScanState.Multiplayer)
             {
-                _hud.SetStatus(Labels.Chinese ? "多人对局：暂不支持" : "multiplayer run: not supported");
+                _hud.SetStatus(Labels.T("多人对局：暂不支持", "multiplayer run: not supported", "멀티플레이 런: 미지원"));
             }
             else if (!_client.Connected)
             {
@@ -276,7 +276,7 @@ public sealed class AdvisorLoop : IDisposable
             }
             else
             {
-                string readyText = Labels.Chinese ? "本地 AI 已就绪 · 等待对局开始" : "AI server ready · waiting for a run";
+                string readyText = Labels.T("本地 AI 已就绪 · 等待对局开始", "AI server ready · waiting for a run", "AI 서버 준비됨 · 런 시작 대기 중");
                 _hud.SetStatus(!string.IsNullOrEmpty(_autoPlayWarning) ? _autoPlayWarning : readyText);
             }
             _hud.SetMetrics(null, null, null, null, null);
@@ -397,7 +397,7 @@ public sealed class AdvisorLoop : IDisposable
                 _lastError = msg;
                 Log.Error("advisor loop: " + e);
             }
-            _hud.SetStatus((Labels.Chinese ? "内部错误（已记录日志）: " : "internal error (logged): ") + msg);
+            _hud.SetStatus(Labels.T("内部错误（已记录日志）: ", "internal error (logged): ", "내부 오류(로그 기록됨): ") + msg);
         }
     }
 
@@ -809,14 +809,13 @@ public sealed class AdvisorLoop : IDisposable
     private string? BuildMismatchWarning(out bool severe)
     {
         severe = false;
-        bool zh = Labels.Chinese;
         string pausedNote = _autoPlay.Enabled
-            ? (zh ? "（自动爬塔已暂停）" : " (Auto-Play paused)")
+            ? Labels.T("（自动爬塔已暂停）", " (Auto-Play paused)", " (자동 플레이 일시정지)")
             : "";
         if (!string.IsNullOrEmpty(_modelSwitchError))
         {
             severe = true;
-            return (zh ? $"⚠ 切换模型失败：{_modelSwitchError}" : $"⚠ Model switch failed: {_modelSwitchError}") + pausedNote;
+            return Labels.T($"⚠ 切换模型失败：{_modelSwitchError}", $"⚠ Model switch failed: {_modelSwitchError}", $"⚠ 모델 전환 실패: {_modelSwitchError}") + pausedNote;
         }
         if (!_client.Connected)
         {
@@ -833,26 +832,30 @@ public sealed class AdvisorLoop : IDisposable
             string fileNote = string.IsNullOrEmpty(_liveModelFile) ? _liveModelName : _liveModelFile;
             if (string.Equals(_liveSelectionMode, "manual", StringComparison.OrdinalIgnoreCase))
             {
-                return (zh
-                    ? $"⚠ 角色与模型不匹配：当前【{runName}】，已手动固定【{modelName}】模型（{fileNote}）— 请按 {_cfg.SettingsKey} 切回自动或更换模型"
-                    : $"⚠ Character/model mismatch: playing [{runName}] with pinned [{modelName}] model ({fileNote}) — press {_cfg.SettingsKey} to switch or restore Auto") + pausedNote;
+                return Labels.T(
+                    $"⚠ 角色与模型不匹配：当前【{runName}】，已手动固定【{modelName}】模型（{fileNote}）— 请按 {_cfg.SettingsKey} 切回自动或更换模型",
+                    $"⚠ Character/model mismatch: playing [{runName}] with pinned [{modelName}] model ({fileNote}) — press {_cfg.SettingsKey} to switch or restore Auto",
+                    $"⚠ 캐릭터/모델 불일치: [{runName}] 플레이 중, [{modelName}] 모델 수동 고정 ({fileNote}) — {_cfg.SettingsKey} 키로 모델 변경 또는 자동 복원") + pausedNote;
             }
             if (!string.IsNullOrEmpty(_autoSwitchError))
             {
-                return (zh
-                    ? $"⚠ 自动切换【{runName}】模型失败：{_autoSwitchError}（当前仍使用【{modelName}】模型）"
-                    : $"⚠ Auto-switch for [{runName}] failed: {_autoSwitchError} (still using [{modelName}] model)") + pausedNote;
+                return Labels.T(
+                    $"⚠ 自动切换【{runName}】模型失败：{_autoSwitchError}（当前仍使用【{modelName}】模型）",
+                    $"⚠ Auto-switch for [{runName}] failed: {_autoSwitchError} (still using [{modelName}] model)",
+                    $"⚠ [{runName}] 모델 자동 전환 실패: {_autoSwitchError} (현재 [{modelName}] 모델 사용 중)") + pausedNote;
             }
-            return (zh
-                ? $"⚠ 角色与模型不匹配：当前【{runName}】，模型目录未找到对应权重，当前使用【{modelName}】模型 — 请放入对应 .pt 或按 {_cfg.SettingsKey} 手动切换"
-                : $"⚠ Character/model mismatch: playing [{runName}], no matching .pt in models/ (using [{modelName}] model) — add {runName} .pt or press {_cfg.SettingsKey}") + pausedNote;
+            return Labels.T(
+                $"⚠ 角色与模型不匹配：当前【{runName}】，模型目录未找到对应权重，当前使用【{modelName}】模型 — 请放入对应 .pt 或按 {_cfg.SettingsKey} 手动切换",
+                $"⚠ Character/model mismatch: playing [{runName}], no matching .pt in models/ (using [{modelName}] model) — add {runName} .pt or press {_cfg.SettingsKey}",
+                $"⚠ 캐릭터/모델 불일치: [{runName}] 플레이 중, models/에 해당 .pt 없음 ([{modelName}] 모델 사용 중) — {runName} .pt 추가 또는 {_cfg.SettingsKey} 키로 수동 전환") + pausedNote;
         }
         if (!string.IsNullOrEmpty(_autoSwitchError) && !string.IsNullOrEmpty(runChar))
         {
             severe = false;
-            return zh
-                ? $"⚠ 自动切换模型异常：{_autoSwitchError}"
-                : $"⚠ Auto-switch warning: {_autoSwitchError}";
+            return Labels.T(
+                $"⚠ 自动切换模型异常：{_autoSwitchError}",
+                $"⚠ Auto-switch warning: {_autoSwitchError}",
+                $"⚠ 모델 자동 전환 경고: {_autoSwitchError}");
         }
         if (_liveModelIsDread.HasValue
             && string.Equals(_liveSelectionMode, "manual", StringComparison.OrdinalIgnoreCase))
@@ -862,16 +865,18 @@ public sealed class AdvisorLoop : IDisposable
             if (runMode == GameMode.Standard && _liveModelIsDread.Value)
             {
                 severe = false;
-                return zh
-                    ? $"ℹ 当前为标准模式，已手动固定【恐惧】模型（{fileNote}）— 可按 {_cfg.SettingsKey} 切回自动匹配"
-                    : $"ℹ Standard run with pinned [Dread] model ({fileNote}) — press {_cfg.SettingsKey} to restore Auto";
+                return Labels.T(
+                    $"ℹ 当前为标准模式，已手动固定【恐惧】模型（{fileNote}）— 可按 {_cfg.SettingsKey} 切回自动匹配",
+                    $"ℹ Standard run with pinned [Dread] model ({fileNote}) — press {_cfg.SettingsKey} to restore Auto",
+                    $"ℹ 표준 런에 [공포] 모델 수동 고정 ({fileNote}) — {_cfg.SettingsKey} 키로 자동 복원");
             }
             if (runMode == GameMode.Dread && !_liveModelIsDread.Value)
             {
                 severe = false;
-                return zh
-                    ? $"ℹ 当前为恐惧模式，已手动固定【标准】模型（{fileNote}）— 可按 {_cfg.SettingsKey} 切回自动匹配"
-                    : $"ℹ Dread run with pinned [Standard] model ({fileNote}) — press {_cfg.SettingsKey} to restore Auto";
+                return Labels.T(
+                    $"ℹ 当前为恐惧模式，已手动固定【标准】模型（{fileNote}）— 可按 {_cfg.SettingsKey} 切回自动匹配",
+                    $"ℹ Dread run with pinned [Standard] model ({fileNote}) — press {_cfg.SettingsKey} to restore Auto",
+                    $"ℹ 공포 모드 런에 [표준] 모델 수동 고정 ({fileNote}) — {_cfg.SettingsKey} 키로 자동 복원");
             }
         }
         return null;
@@ -1051,7 +1056,7 @@ public sealed class AdvisorLoop : IDisposable
             _shownState = r.State;
             if (r.State == ScanState.Multiplayer)
             {
-                _hud.SetStatus(Labels.Chinese ? "多人对局：暂不支持" : "multiplayer run: not supported");
+                _hud.SetStatus(Labels.T("多人对局：暂不支持", "multiplayer run: not supported", "멀티플레이 런: 미지원"));
                 _hud.SetQuickActions(null);
             }
             else if (!_client.Connected)
@@ -1061,7 +1066,7 @@ public sealed class AdvisorLoop : IDisposable
             else
             {
                 UpdateHeaderModel();
-                string readyText = Labels.Chinese ? "本地 AI 已就绪 · 等待对局开始" : "AI server ready · waiting for a run";
+                string readyText = Labels.T("本地 AI 已就绪 · 等待对局开始", "AI server ready · waiting for a run", "AI 서버 준비됨 · 런 시작 대기 중");
                 _hud.SetStatus(!string.IsNullOrEmpty(_autoPlayWarning) ? _autoPlayWarning : readyText);
                 _hud.SetQuickActions(null);
             }
@@ -1077,7 +1082,12 @@ public sealed class AdvisorLoop : IDisposable
             AskDecision = null;
             _marks.Clear();
             _lastMarked = -1;
-            ConnectionStatus(Labels.Chinese ? "等待中 · " + BusyText(r.Note) : "waiting · " + r.Note);
+            ConnectionStatus(Labels.Language switch
+            {
+                Labels.UiLanguage.Chinese => "等待中 · " + BusyText(r.Note),
+                Labels.UiLanguage.Korean => "대기 중 · " + BusyTextKo(r.Note),
+                _ => "waiting · " + r.Note,
+            });
             UpdateMismatchWarning();
             return;
         }
@@ -1384,9 +1394,10 @@ public sealed class AdvisorLoop : IDisposable
                     {
                         _shownSerial = serial;
                         _reply = null;
-                        _serverError = Labels.Chinese
-                            ? $"观测协议不匹配 (reset_flags={rf})：请确认 SpireAdvisor Mod 与本地推理服务已同步更新到同一版本"
-                            : $"Frame schema mismatch (reset_flags={rf}): ensure SpireAdvisor mod and inference server are updated to the same version";
+                        _serverError = Labels.T(
+                            $"观测协议不匹配 (reset_flags={rf})：请确认 SpireAdvisor Mod 与本地推理服务已同步更新到同一版本",
+                            $"Frame schema mismatch (reset_flags={rf}): ensure SpireAdvisor mod and inference server are updated to the same version",
+                            $"관측 프로토콜 불일치 (reset_flags={rf}): SpireAdvisor 모드와 추론 서버를 같은 버전으로 업데이트하세요");
                         UpdateHeaderModel();
                         UpdateMismatchWarning();
                         ConnectionStatus(null);
@@ -1421,7 +1432,7 @@ public sealed class AdvisorLoop : IDisposable
         {
             _shownSerial = serial;
             _reply = null;
-            _serverError = (Labels.Chinese ? "推理服务报错: " : "server error: ") + (string?)reply["error"];
+            _serverError = Labels.T("推理服务报错: ", "server error: ", "추론 서버 오류: ") + (string?)reply["error"];
             UpdateHeaderModel();
             UpdateMismatchWarning();
             ConnectionStatus(null);
@@ -1451,9 +1462,9 @@ public sealed class AdvisorLoop : IDisposable
             {
                 bool waitingInfer = _shownState is ScanState.Ask or ScanState.Auto && (_shownSerial != _serial || _reply == null);
                 status = !string.IsNullOrEmpty(_serverError) ? _serverError
-                    : _modelSwitching ? (Labels.Chinese ? "⏳ 正在切换并加载模型…" : "⏳ Switching & loading model…")
-                    : waitingInfer ? (Labels.Chinese ? "⏳ 正在推理 / 切换模型…" : "⏳ Thinking / switching model…")
-                    : _autoPlayMismatchPaused ? (Labels.Chinese ? "⏸ 自动爬塔已暂停：角色与模型不匹配（切换匹配模型后自动恢复）" : "⏸ Auto-Play paused: character/model mismatch (resumes once matched)")
+                    : _modelSwitching ? Labels.T("⏳ 正在切换并加载模型…", "⏳ Switching & loading model…", "⏳ 모델 전환 및 로딩 중…")
+                    : waitingInfer ? Labels.T("⏳ 正在推理 / 切换模型…", "⏳ Thinking / switching model…", "⏳ 추론 / 모델 전환 중…")
+                    : _autoPlayMismatchPaused ? Labels.T("⏸ 自动爬塔已暂停：角色与模型不匹配（切换匹配模型后自动恢复）", "⏸ Auto-Play paused: character/model mismatch (resumes once matched)", "⏸ 자동 플레이 일시정지: 캐릭터/모델 불일치 (일치하면 자동 재개)")
                     : !string.IsNullOrEmpty(_autoPlayWarning) ? _autoPlayWarning
                     : null;
             }
@@ -1461,45 +1472,47 @@ public sealed class AdvisorLoop : IDisposable
             return;
         }
 
-        bool zh = Labels.Chinese;
         ManagedServer? srv = _server;
         if (srv == null)
         {
             _hud.SetQuickActions(null);
-            _hud.SetStatus((zh ? "未连接推理服务（自动重连中）" : "inference server not connected (retrying) ") + _cfg.ServerHost + ":" + _client.Port);
+            _hud.SetStatus(Labels.T("未连接推理服务（自动重连中）", "inference server not connected (retrying) ", "추론 서버 미연결 (재연결 중) ") + _cfg.ServerHost + ":" + _client.Port);
             return;
         }
 
         switch (srv.State)
         {
             case ManagedServerState.WaitingForModels:
-                _hud.SetStatus(zh
-                    ? "未找到模型权重 (.pt)：请从 GitHub 下载角色权重放入 models 目录（放好后几秒内自动启动，无需重启游戏）"
-                    : "No .pt model weights found: download weights from GitHub into the models folder (auto-starts in seconds, no restart needed)");
+                _hud.SetStatus(Labels.T(
+                    "未找到模型权重 (.pt)：请从 GitHub 下载角色权重放入 models 目录（放好后几秒内自动启动，无需重启游戏）",
+                    "No .pt model weights found: download weights from GitHub into the models folder (auto-starts in seconds, no restart needed)",
+                    "모델 가중치(.pt) 없음: GitHub에서 캐릭터 가중치를 받아 models 폴더에 넣으세요 (몇 초 내 자동 시작, 재시작 불필요)"));
                 _hud.SetQuickActions(new (string, Action)[]
                 {
-                    (zh ? "📂 打开模型目录" : "📂 Open Models Folder", srv.OpenModelsFolder),
-                    (zh ? "🌐 下载模型" : "🌐 Download Models", srv.OpenDownloadPage),
+                    (Labels.T("📂 打开模型目录", "📂 Open Models Folder", "📂 모델 폴더 열기"), srv.OpenModelsFolder),
+                    (Labels.T("🌐 下载模型", "🌐 Download Models", "🌐 모델 다운로드"), srv.OpenDownloadPage),
                 });
                 break;
 
             case ManagedServerState.InstallingPython:
-                _hud.SetStatus(zh
-                    ? "首次启动：未检测到本机 Python，正在自动下载绿色便携版 Python 3.11（仅约 11 MB，免安装不改系统）…"
-                    : "First-time setup: downloading portable Python 3.11 (~11 MB, isolated, no system install)…");
+                _hud.SetStatus(Labels.T(
+                    "首次启动：未检测到本机 Python，正在自动下载绿色便携版 Python 3.11（仅约 11 MB，免安装不改系统）…",
+                    "First-time setup: downloading portable Python 3.11 (~11 MB, isolated, no system install)…",
+                    "최초 설정: 포터블 Python 3.11 다운로드 중 (~11 MB, 독립 환경, 시스템 설치 없음)…"));
                 _hud.SetQuickActions(new (string, Action)[]
                 {
-                    (zh ? "📄 查看进度日志" : "📄 View Setup Log", srv.OpenLogFile),
+                    (Labels.T("📄 查看进度日志", "📄 View Setup Log", "📄 설정 로그 보기"), srv.OpenLogFile),
                 });
                 break;
 
             case ManagedServerState.CreatingVenv:
-                _hud.SetStatus(zh
-                    ? "首次启动：正在自动创建独立 Python 虚拟环境，请稍候…"
-                    : "First-time setup: creating isolated Python environment…");
+                _hud.SetStatus(Labels.T(
+                    "首次启动：正在自动创建独立 Python 虚拟环境，请稍候…",
+                    "First-time setup: creating isolated Python environment…",
+                    "최초 설정: 독립 Python 환경 생성 중…"));
                 _hud.SetQuickActions(new (string, Action)[]
                 {
-                    (zh ? "📄 查看进度日志" : "📄 View Setup Log", srv.OpenLogFile),
+                    (Labels.T("📄 查看进度日志", "📄 View Setup Log", "📄 설정 로그 보기"), srv.OpenLogFile),
                 });
                 break;
 
@@ -1507,69 +1520,75 @@ public sealed class AdvisorLoop : IDisposable
                 {
                     string prog = srv.Detail;
                     _hud.SetStatus(string.IsNullOrEmpty(prog)
-                        ? (zh
-                            ? "首次启动：正在安装 PyTorch / NumPy（自动测速选源，仅首次需 1~3 分钟）…"
-                            : "First-time setup: installing PyTorch / NumPy (auto-selecting fastest mirror)…")
-                        : (zh
-                            ? $"首次启动：{prog}"
-                            : $"First-time setup: {prog}"));
+                        ? Labels.T(
+                            "首次启动：正在安装 PyTorch / NumPy（自动测速选源，仅首次需 1~3 分钟）…",
+                            "First-time setup: installing PyTorch / NumPy (auto-selecting fastest mirror)…",
+                            "최초 설정: PyTorch / NumPy 설치 중 (가장 빠른 미러 자동 선택)…")
+                        : Labels.T(
+                            $"首次启动：{prog}",
+                            $"First-time setup: {prog}",
+                            $"최초 설정: {prog}"));
                     _hud.SetQuickActions(new (string, Action)[]
                     {
-                        (zh ? "📄 查看进度日志" : "📄 View Setup Log", srv.OpenLogFile),
+                        (Labels.T("📄 查看进度日志", "📄 View Setup Log", "📄 설정 로그 보기"), srv.OpenLogFile),
                     });
                     break;
                 }
 
             case ManagedServerState.Starting:
             case ManagedServerState.Idle:
-                _hud.SetStatus(zh
-                    ? "正在自动启动本地 AI 推理服务并加载模型…"
-                    : "Starting local AI inference server & loading model…");
+                _hud.SetStatus(Labels.T(
+                    "正在自动启动本地 AI 推理服务并加载模型…",
+                    "Starting local AI inference server & loading model…",
+                    "로컬 AI 추론 서버 시작 및 모델 로딩 중…"));
                 _hud.SetQuickActions(null);
                 break;
 
             case ManagedServerState.Running:
                 _client.WakeReconnect();
-                _hud.SetStatus(zh
-                    ? "本地 AI 推理服务已就绪，正在连接…"
-                    : "Local AI inference server ready, connecting…");
+                _hud.SetStatus(Labels.T(
+                    "本地 AI 推理服务已就绪，正在连接…",
+                    "Local AI inference server ready, connecting…",
+                    "로컬 AI 추론 서버 준비됨, 연결 중…"));
                 _hud.SetQuickActions(null);
                 break;
 
             case ManagedServerState.NoPython:
-                _hud.SetStatus(zh
-                    ? "未检测到 Python 3.10+：请安装 Python 3.11/3.12（务必勾选 Add python.exe to PATH）后点击重试"
-                    : "Python 3.10+ not found: install Python 3.11/3.12 (check 'Add to PATH') then click Retry");
+                _hud.SetStatus(Labels.T(
+                    "未检测到 Python 3.10+：请安装 Python 3.11/3.12（务必勾选 Add python.exe to PATH）后点击重试",
+                    "Python 3.10+ not found: install Python 3.11/3.12 (check 'Add to PATH') then click Retry",
+                    "Python 3.10+ 없음: Python 3.11/3.12 설치('Add to PATH' 체크) 후 재시도 클릭"));
                 _hud.SetQuickActions(new (string, Action)[]
                 {
-                    (zh ? "🌐 下载 Python" : "🌐 Get Python", srv.OpenPythonDownloadPage),
-                    (zh ? "🔄 重试" : "🔄 Retry", srv.RequestRestart),
-                    (zh ? "📄 日志" : "📄 Log", srv.OpenLogFile),
+                    (Labels.T("🌐 下载 Python", "🌐 Get Python", "🌐 Python 받기"), srv.OpenPythonDownloadPage),
+                    (Labels.T("🔄 重试", "🔄 Retry", "🔄 재시도"), srv.RequestRestart),
+                    (Labels.T("📄 日志", "📄 Log", "📄 로그"), srv.OpenLogFile),
                 });
                 break;
 
             case ManagedServerState.InstallFailed:
             case ManagedServerState.Failed:
                 string err = string.IsNullOrEmpty(srv.Detail) ? "" : $" ({srv.Detail})";
-                _hud.SetStatus((zh ? "本地推理服务启动失败" : "Local inference server failed") + err);
+                _hud.SetStatus(Labels.T("本地推理服务启动失败", "Local inference server failed", "로컬 추론 서버 시작 실패") + err);
                 _hud.SetQuickActions(new (string, Action)[]
                 {
-                    (zh ? "🔄 重试" : "🔄 Retry", srv.RequestRestart),
-                    (zh ? "📂 模型目录" : "📂 Models", srv.OpenModelsFolder),
-                    (zh ? "📄 查看日志" : "📄 View Log", srv.OpenLogFile),
+                    (Labels.T("🔄 重试", "🔄 Retry", "🔄 재시도"), srv.RequestRestart),
+                    (Labels.T("📂 模型目录", "📂 Models", "📂 모델"), srv.OpenModelsFolder),
+                    (Labels.T("📄 查看日志", "📄 View Log", "📄 로그 보기"), srv.OpenLogFile),
                 });
                 break;
 
             case ManagedServerState.NoServerFiles:
-                _hud.SetStatus(zh
-                    ? "未找到内置推理服务文件 (server/)，请手动启动推理服务或重新订阅最新工坊版本"
-                    : "Bundled server/ files not found; start inference server manually or re-subscribe Workshop");
+                _hud.SetStatus(Labels.T(
+                    "未找到内置推理服务文件 (server/)，请手动启动推理服务或重新订阅最新工坊版本",
+                    "Bundled server/ files not found; start inference server manually or re-subscribe Workshop",
+                    "내장 server/ 파일 없음; 추론 서버를 수동으로 시작하거나 창작마당 재구독"));
                 _hud.SetQuickActions(null);
                 break;
 
             default:
                 _hud.SetQuickActions(null);
-                _hud.SetStatus((zh ? "未连接推理服务（自动重连中）" : "inference server not connected (retrying) ") + _cfg.ServerHost + ":" + _client.Port);
+                _hud.SetStatus(Labels.T("未连接推理服务（自动重连中）", "inference server not connected (retrying) ", "추론 서버 미연결 (재연결 중) ") + _cfg.ServerHost + ":" + _client.Port);
                 break;
         }
     }
@@ -1588,13 +1607,13 @@ public sealed class AdvisorLoop : IDisposable
             }
         }
         string modePrefix = string.Equals(_liveSelectionMode, "manual", StringComparison.OrdinalIgnoreCase)
-            ? (Labels.Chinese ? "[手动] " : "[Pin] ")
+            ? Labels.T("[手动] ", "[Pin] ", "[수동] ")
             : "";
         string autoBadge = !_autoPlay.Enabled
             ? ""
             : _autoPlayMismatchPaused
-                ? (Labels.Chinese ? " · 自动暂停(不匹配)" : " · AUTO PAUSED")
-                : (Labels.Chinese ? " · 自动运行" : " · AUTO");
+                ? Labels.T(" · 自动暂停(不匹配)", " · AUTO PAUSED", " · 자동 일시정지(불일치)")
+                : Labels.T(" · 自动运行", " · AUTO", " · 자동 실행");
         string proto = _client.Connected ? CurrentProtocolTag() : "";
         string portNote = _server != null && _cfg.AutoManageServer && _server.EffectivePort != _cfg.ServerPort
             ? $" · :{_server.EffectivePort}"
@@ -1608,8 +1627,8 @@ public sealed class AdvisorLoop : IDisposable
         else if (_autoPlay.Enabled)
         {
             string txt = _autoPlayMismatchPaused
-                ? (Labels.Chinese ? "自动暂停(不匹配)" : "AUTO PAUSED")
-                : (Labels.Chinese ? "自动运行" : "AUTO");
+                ? Labels.T("自动暂停(不匹配)", "AUTO PAUSED", "자동 일시정지(불일치)")
+                : Labels.T("自动运行", "AUTO", "자동 실행");
             _hud.SetModel(txt + portNote, txt + portNote);
         }
         else
@@ -1632,21 +1651,21 @@ public sealed class AdvisorLoop : IDisposable
         string? uxReason = reply?["ux_guard_reason"]?.GetValue<string>();
         string uxNote = uxEv switch
         {
-            "poison_lethal" => Labels.Chinese ? " · [UXGuard 毒杀收尾]" : " · [UXGuard poison lethal]",
-            "reward_reopen" => Labels.Chinese ? " · [UXGuard 防重开]" : " · [UXGuard no-reopen]",
-            "pointless_potion_discard" => Labels.Chinese ? " · [UXGuard 防弃药]" : " · [UXGuard keep potion]",
-            "trial_double_down" => Labels.Chinese ? " · [UXGuard 拦截审判弃局]" : " · [UXGuard blocked Trial abandon]",
-            "dollys_mirror_curse" => Labels.Chinese ? " · [UXGuard 禁复制诅咒]" : " · [UXGuard no Curse copy]",
-            "fiddle_gambling_chip" => Labels.Chinese ? " · [UXGuard 提琴禁弃牌]" : " · [UXGuard Fiddle keep hand]",
+            "poison_lethal" => Labels.T(" · [UXGuard 毒杀收尾]", " · [UXGuard poison lethal]", " · [UXGuard 독 마무리]"),
+            "reward_reopen" => Labels.T(" · [UXGuard 防重开]", " · [UXGuard no-reopen]", " · [UXGuard 재열기 방지]"),
+            "pointless_potion_discard" => Labels.T(" · [UXGuard 防弃药]", " · [UXGuard keep potion]", " · [UXGuard 물약 보존]"),
+            "trial_double_down" => Labels.T(" · [UXGuard 拦截审判弃局]", " · [UXGuard blocked Trial abandon]", " · [UXGuard 심판 포기 차단]"),
+            "dollys_mirror_curse" => Labels.T(" · [UXGuard 禁复制诅咒]", " · [UXGuard no Curse copy]", " · [UXGuard 저주 복제 금지]"),
+            "fiddle_gambling_chip" => Labels.T(" · [UXGuard 提琴禁弃牌]", " · [UXGuard Fiddle keep hand]", " · [UXGuard 바이올린 손패 유지]"),
             "reward_relic_order" or "relic_before_card" =>
                 (string.Equals(uxReason, "BOWLER_HAT", StringComparison.OrdinalIgnoreCase)
                  || string.Equals(uxReason, "DRAGON_FRUIT", StringComparison.OrdinalIgnoreCase))
-                    ? (Labels.Chinese ? " · [UXGuard 先领遗物再领金币]" : " · [UXGuard claim relic before gold]")
-                    : (Labels.Chinese ? " · [UXGuard 先领遗物再选牌]" : " · [UXGuard claim relic before card]"),
+                    ? Labels.T(" · [UXGuard 先领遗物再领金币]", " · [UXGuard claim relic before gold]", " · [UXGuard 골드 전 유물 먼저]")
+                    : Labels.T(" · [UXGuard 先领遗物再选牌]", " · [UXGuard claim relic before card]", " · [UXGuard 카드 전 유물 먼저]"),
             _ => "",
         };
         _hud.SetContext((_shownState == ScanState.Auto
-            ? kind + (Labels.Chinese ? " · 自动推进（训练时不询问模型）" : " · auto-advanced (not asked in training)")
+            ? kind + Labels.T(" · 自动推进（训练时不询问模型）", " · auto-advanced (not asked in training)", " · 자동 진행 (학습 시 모델 미질의)")
             : kind + _contextLine) + uxNote);
         if (reply == null)
         {
@@ -1656,8 +1675,8 @@ public sealed class AdvisorLoop : IDisposable
                 pending.Add(new HudRow { Text = _shownLabels[i], Prob = 0, DeltaLogit = 0, Pending = true });
             }
             string waitFooter = _modelSwitching
-                ? (Labels.Chinese ? "切换模型中…" : "switching model…")
-                : (Labels.Chinese ? "推理中…" : "thinking…");
+                ? Labels.T("切换模型中…", "switching model…", "모델 전환 중…")
+                : Labels.T("推理中…", "thinking…", "추론 중…");
             _hud.SetRows(pending, Array.Empty<HudRow>(), "", waitFooter);
             if (_shownState == ScanState.Auto && !_settings.Visible && _shownAutoIndex >= 0 && _shownAutoIndex < _shownActions.Count)
             {
@@ -1708,7 +1727,7 @@ public sealed class AdvisorLoop : IDisposable
             HudRow h = merged[i].row;
             if (merged[i].count > 1)
             {
-                h.Text += Labels.Chinese ? $"（同牌{merged[i].count}张）" : $" ({merged[i].count} copies)";
+                h.Text += Labels.T($"（同牌{merged[i].count}张）", $" ({merged[i].count} copies)", $" (같은 카드 {merged[i].count}장)");
             }
             h.Best = i == 0 && _shownState == ScanState.Ask;
             int first = merged[i].first;
@@ -1730,9 +1749,10 @@ public sealed class AdvisorLoop : IDisposable
         string modelFooter = string.IsNullOrEmpty(_liveModelFile)
             ? ""
             : " · " + Labels.FormatModelVersion(_liveModelFile, _liveModelVersion, CurrentProtocolTag());
-        string footer = (Labels.Chinese
-            ? $"熵 {Num(reply["entropy"]):0.00} (归一 {Num(reply["entropy_norm"]):0.00}) · 合法动作 {acts.Count} · 步 {_step} · 编码 {_encodeMs:0.0} ms"
-            : $"entropy {Num(reply["entropy"]):0.00} (norm {Num(reply["entropy_norm"]):0.00}) · {acts.Count} legal · step {_step} · encode {_encodeMs:0.0} ms")
+        string footer = Labels.T(
+            $"熵 {Num(reply["entropy"]):0.00} (归一 {Num(reply["entropy_norm"]):0.00}) · 合法动作 {acts.Count} · 步 {_step} · 编码 {_encodeMs:0.0} ms",
+            $"entropy {Num(reply["entropy"]):0.00} (norm {Num(reply["entropy_norm"]):0.00}) · {acts.Count} legal · step {_step} · encode {_encodeMs:0.0} ms",
+            $"엔트로피 {Num(reply["entropy"]):0.00} (정규화 {Num(reply["entropy_norm"]):0.00}) · 가능한 행동 {acts.Count} · 스텝 {_step} · 인코딩 {_encodeMs:0.0} ms")
             + modelFooter;
         _hud.SetRows(rows, extra, "", footer);
         MarkOnGameUi(merged);
@@ -1786,17 +1806,16 @@ public sealed class AdvisorLoop : IDisposable
 
     private static string ContextLine(Decision d, ScanResult r)
     {
-        bool zh = Labels.Chinese;
         RunState? run = d.Episode?.Run;
-        string floor = run == null ? "" : (zh ? $" · 第{run.CurrentActIndex + 1}幕 {run.TotalFloor}层" : $" · act {run.CurrentActIndex + 1} floor {run.TotalFloor}");
+        string floor = run == null ? "" : Labels.T($" · 第{run.CurrentActIndex + 1}幕 {run.TotalFloor}层", $" · act {run.CurrentActIndex + 1} floor {run.TotalFloor}", $" · {run.CurrentActIndex + 1}막 {run.TotalFloor}층");
         if (d.Context is CombatContext cc && cc.State != null)
         {
             var pcs = run?.Players[0].PlayerCombatState;
-            return floor + (zh ? $" · 回合 {cc.State.RoundNumber}" : $" · turn {cc.State.RoundNumber}") + (pcs != null ? (zh ? $" · 能量 {pcs.Energy}" : $" · energy {pcs.Energy}") : "");
+            return floor + Labels.T($" · 回合 {cc.State.RoundNumber}", $" · turn {cc.State.RoundNumber}", $" · {cc.State.RoundNumber}턴") + (pcs != null ? Labels.T($" · 能量 {pcs.Energy}", $" · energy {pcs.Energy}", $" · 에너지 {pcs.Energy}") : "");
         }
         if (d.Context is CardSelectContext sc)
         {
-            return floor + (zh ? $" · 已选 {sc.Picked.Count}/{sc.MaxSelect}" : $" · picked {sc.Picked.Count}/{sc.MaxSelect}");
+            return floor + Labels.T($" · 已选 {sc.Picked.Count}/{sc.MaxSelect}", $" · picked {sc.Picked.Count}/{sc.MaxSelect}", $" · 선택 {sc.Picked.Count}/{sc.MaxSelect}");
         }
         return floor;
     }
@@ -1818,6 +1837,26 @@ public sealed class AdvisorLoop : IDisposable
         "selection screen opening" => "选择界面打开中",
         "reviving" => "复活中",
         "game over" => "对局结束",
+        _ => note,
+    };
+
+    private static string BusyTextKo(string note) => note switch
+    {
+        "EnemySide" => "적 턴",
+        "ExecutorRunning" or "QueueNotEmpty" or "busy" => "행동 실행 중",
+        "EndingPlayerTurn" => "턴 종료 중",
+        "room change" => "방 전환 중",
+        "popup" => "팝업",
+        "paused" => "일시정지됨",
+        "overlay" => "화면 열림",
+        "event loading" => "이벤트 로딩 중",
+        "rest" => "휴식처 애니메이션",
+        "card select" => "카드 선택 준비 중",
+        "card reward" => "카드 보상 준비 중",
+        "crystal sphere" => "수정 구슬 애니메이션",
+        "selection screen opening" => "선택 화면 여는 중",
+        "reviving" => "부활 중",
+        "game over" => "런 종료",
         _ => note,
     };
 }

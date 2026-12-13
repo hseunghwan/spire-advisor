@@ -130,6 +130,10 @@ public sealed class Config
         {
             return "en";
         }
+        if (low is "ko" or "kor" or "ko-kr" or "ko_kr" or "korean" or "한국어")
+        {
+            return "ko";
+        }
         return "auto";
     }
 

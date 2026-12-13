@@ -16,21 +16,58 @@ namespace SpireAdvisor.Decisions;
 
 /// <summary>
 /// One readable line per legal action, with the game's own localized names (what the player sees on screen) and the
-/// advisor's fixed words in Chinese or English.
+/// advisor's fixed words in Chinese, English or Korean.
 /// </summary>
 public static class Labels
 {
-    public static bool Chinese = true;
+    public enum UiLanguage { Chinese, English, Korean }
+
+    public static UiLanguage Language = UiLanguage.Chinese;
+
+    public static bool Chinese => Language == UiLanguage.Chinese;
+
+    public static bool Korean => Language == UiLanguage.Korean;
+
+    /// <summary>Short code for logs: zh / en / ko.</summary>
+    public static string Code => Language switch
+    {
+        UiLanguage.Chinese => "zh",
+        UiLanguage.Korean => "ko",
+        _ => "en",
+    };
 
     public static void Detect(string setting)
     {
-        Chinese = Config.NormalizeLanguage(setting) switch
+        Language = Config.NormalizeLanguage(setting) switch
         {
-            "zh" => true,
-            "en" => false,
-            _ => (LocManager.Instance?.Language ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase),
+            "zh" => UiLanguage.Chinese,
+            "en" => UiLanguage.English,
+            "ko" => UiLanguage.Korean,
+            _ => FromGameLanguage(LocManager.Instance?.Language ?? ""),
         };
     }
+
+    /// <summary>"auto": follow the game's language (zhs/zht -> Chinese, kor -> Korean, anything else -> English).</summary>
+    private static UiLanguage FromGameLanguage(string game)
+    {
+        if (game.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+        {
+            return UiLanguage.Chinese;
+        }
+        if (game.StartsWith("ko", StringComparison.OrdinalIgnoreCase))
+        {
+            return UiLanguage.Korean;
+        }
+        return UiLanguage.English;
+    }
+
+    /// <summary>Pick the advisor's fixed text for the current UI language.</summary>
+    public static string T(string zh, string en, string ko) => Language switch
+    {
+        UiLanguage.Chinese => zh,
+        UiLanguage.Korean => ko,
+        _ => en,
+    };
 
     /// <summary>
     /// Formats a model name with its training step (<c>vXXXXXX</c>) and optional protocol tag without duplicating
@@ -67,22 +104,21 @@ public static class Labels
         return text.Substring(0, keepHead) + "…" + text.Substring(text.Length - keepTail);
     }
 
-    private static string T(string zh, string en) => Chinese ? zh : en;
 
     public static string Kind(DecisionKind k) => k switch
     {
-        DecisionKind.Map => T("地图", "Map"),
-        DecisionKind.Combat => T("战斗", "Combat"),
-        DecisionKind.CardSelect => T("选牌", "Card select"),
-        DecisionKind.Reward => T("奖励", "Rewards"),
-        DecisionKind.CardReward => T("卡牌奖励", "Card reward"),
-        DecisionKind.Event => T("事件", "Event"),
-        DecisionKind.Shop => T("商店", "Shop"),
-        DecisionKind.Rest => T("火堆", "Rest site"),
-        DecisionKind.Treasure => T("宝箱", "Treasure"),
-        DecisionKind.Confirm => T("确认", "Confirm"),
-        DecisionKind.Bundle => T("卡包", "Bundle"),
-        DecisionKind.Crystal => T("水晶球", "Crystal sphere"),
+        DecisionKind.Map => T("地图", "Map", "지도"),
+        DecisionKind.Combat => T("战斗", "Combat", "전투"),
+        DecisionKind.CardSelect => T("选牌", "Card select", "카드 선택"),
+        DecisionKind.Reward => T("奖励", "Rewards", "보상"),
+        DecisionKind.CardReward => T("卡牌奖励", "Card reward", "카드 보상"),
+        DecisionKind.Event => T("事件", "Event", "이벤트"),
+        DecisionKind.Shop => T("商店", "Shop", "상점"),
+        DecisionKind.Rest => T("火堆", "Rest site", "휴식처"),
+        DecisionKind.Treasure => T("宝箱", "Treasure", "보물"),
+        DecisionKind.Confirm => T("确认", "Confirm", "확인"),
+        DecisionKind.Bundle => T("卡包", "Bundle", "카드 묶음"),
+        DecisionKind.Crystal => T("水晶球", "Crystal sphere", "수정 구슬"),
         _ => k.ToString(),
     };
 
@@ -92,27 +128,27 @@ public static class Labels
         switch (a.Verb)
         {
             case Verb.EndTurn:
-                return T("结束回合", "End turn");
+                return T("结束回合", "End turn", "턴 종료");
             case Verb.PlayCard:
-                return T("打出 ", "Play ") + Card(a.Source.Card) + Target(d, a);
+                return T("打出 ", "Play ", "사용 ") + Card(a.Source.Card) + Target(d, a);
             case Verb.UsePotion:
             {
                 PotionModel? p = PotionAt(a);
-                return T("喝下 ", "Use ") + (p == null ? "?" : Text(p.Title)) + Target(d, a);
+                return T("喝下 ", "Use ", "마시기 ") + (p == null ? "?" : Text(p.Title)) + Target(d, a);
             }
             case Verb.DiscardPotion:
             {
                 PotionModel? p = PotionAt(a);
-                return T("丢弃 ", "Discard ") + (p == null ? "?" : Text(p.Title));
+                return T("丢弃 ", "Discard ", "버리기 ") + (p == null ? "?" : Text(p.Title));
             }
             case Verb.Travel:
             {
                 MapPoint mp = a.Source.MapPoint;
-                return T("路线 ", "Go ") + Side(d, mp) + T(" · ", " · ") + PointType(mp.PointType) + T("（第", " (row ") + (mp.coord.row + 1) + T("行）", ")");
+                return T("路线 ", "Go ", "경로 ") + Side(d, mp) + T(" · ", " · ", " · ") + PointType(mp.PointType) + T("（第", " (row ", " (") + (mp.coord.row + 1) + T("行）", ")", "행)");
             }
             case Verb.SelectCard:
             {
-                string verb = d.Context is CardSelectContext sc ? SelectVerb(sc.Kind) : T("选择 ", "Pick ");
+                string verb = d.Context is CardSelectContext sc ? SelectVerb(sc.Kind) : T("选择 ", "Pick ", "선택 ");
                 if (d.Context is CardSelectContext sc2 && sc2.OptionCounts != null)
                 {
                     int idx = a.Source.Index;
@@ -121,40 +157,40 @@ public static class Labels
                     int rem = Math.Max(1, total - taken);
                     if (rem > 1)
                     {
-                        return verb + Card(a.Source.Card) + (Chinese ? $"（余{rem}张）" : $" ({rem} left)");
+                        return verb + Card(a.Source.Card) + T($"（余{rem}张）", $" ({rem} left)", $" ({rem}장 남음)");
                     }
                 }
                 return verb + Card(a.Source.Card);
             }
             case Verb.ConfirmSelection:
-                return T("确认选择", "Confirm");
+                return T("确认选择", "Confirm", "선택 확인");
             case Verb.Cancel:
-                return T("取消", "Cancel");
+                return T("取消", "Cancel", "취소");
             case Verb.Skip:
                 return d.Kind switch
                 {
-                    DecisionKind.CardSelect => T("跳过选牌", "Skip"),
-                    DecisionKind.Treasure => T("跳过遗物", "Skip relic"),
-                    DecisionKind.Bundle => T("跳过卡包", "Skip bundle"),
-                    _ => T("跳过", "Skip"),
+                    DecisionKind.CardSelect => T("跳过选牌", "Skip", "카드 선택 건너뛰기"),
+                    DecisionKind.Treasure => T("跳过遗物", "Skip relic", "유물 건너뛰기"),
+                    DecisionKind.Bundle => T("跳过卡包", "Skip bundle", "카드 묶음 건너뛰기"),
+                    _ => T("跳过", "Skip", "건너뛰기"),
                 };
             case Verb.PickOfferCard:
-                return T("选牌 ", "Take ") + Card(a.Source.Card);
+                return T("选牌 ", "Take ", "카드 획득 ") + Card(a.Source.Card);
             case Verb.Proceed:
                 return d.Kind switch
                 {
-                    DecisionKind.Shop => T("离开商店", "Leave shop"),
-                    DecisionKind.Rest => T("离开火堆", "Leave rest site"),
-                    DecisionKind.Reward => T("继续 (放弃剩余奖励)", "Proceed (skip the rest)"),
-                    _ => T("继续", "Proceed"),
+                    DecisionKind.Shop => T("离开商店", "Leave shop", "상점 나가기"),
+                    DecisionKind.Rest => T("离开火堆", "Leave rest site", "휴식처 나가기"),
+                    DecisionKind.Reward => T("继续 (放弃剩余奖励)", "Proceed (skip the rest)", "진행 (남은 보상 포기)"),
+                    _ => T("继续", "Proceed", "진행"),
                 };
             case Verb.OpenChest:
-                return T("打开宝箱", "Open chest");
+                return T("打开宝箱", "Open chest", "상자 열기");
             case Verb.CrystalClick:
             {
                 var cell = (MegaCrit.Sts2.Core.Events.Custom.CrystalSphereEvent.CrystalSphereCell)a.Source.Object!;
                 bool big = a.Aux == (int)MegaCrit.Sts2.Core.Events.Custom.CrystalSphereEvent.CrystalSphereMinigame.CrystalSphereToolType.Big;
-                return T("占卜 第", "Divine row ") + (cell.Y + 1) + T("行第", " col ") + (cell.X + 1) + T("列", "") + (big ? T("（大）", " (big)") : T("（小）", " (small)"));
+                return T("占卜 第", "Divine row ", "점치기 ") + (cell.Y + 1) + T("行第", " col ", "행 ") + (cell.X + 1) + T("列", "", "열") + (big ? T("（大）", " (big)", " (대)") : T("（小）", " (small)", " (소)"));
             }
             case Verb.ChooseOption:
                 return Option(d, a);
@@ -168,21 +204,21 @@ public static class Labels
         switch (a.Source.Kind)
         {
             case RefKind.Reward:
-                return T("领取 ", "Take ") + Reward(a.Source.Reward);
+                return T("领取 ", "Take ", "받기 ") + Reward(a.Source.Reward);
             case RefKind.CardRewardAlt:
             {
                 CardRewardAlternative alt = a.Source.CardRewardAlt;
-                return alt.OptionId == "Skip" ? T("跳过卡牌奖励", "Skip card reward") : alt.OptionId == "REROLL" ? T("重新抽取", "Reroll") : Text(alt.Title);
+                return alt.OptionId == "Skip" ? T("跳过卡牌奖励", "Skip card reward", "카드 보상 건너뛰기") : alt.OptionId == "REROLL" ? T("重新抽取", "Reroll", "다시 뽑기") : Text(alt.Title);
             }
             case RefKind.ShopEntry:
-                return T("购买 ", "Buy ") + ShopEntry(a.Source.ShopEntry);
+                return T("购买 ", "Buy ", "구매 ") + ShopEntry(a.Source.ShopEntry);
             case RefKind.RestOption:
             {
                 RestSiteOption o = a.Source.RestOption;
                 return o.OptionId switch
                 {
-                    "HEAL" => T("休息", "Rest"),
-                    "SMITH" => T("锻造 (升级)", "Smith"),
+                    "HEAL" => T("休息", "Rest", "휴식"),
+                    "SMITH" => T("锻造 (升级)", "Smith", "강화 (업그레이드)"),
                     _ => Text(o.Title),
                 };
             }
@@ -190,10 +226,10 @@ public static class Labels
             {
                 EventOption o = a.Source.EventOption;
                 string title = Text(o.Title);
-                return T("选项 ", "Option ") + (a.Source.Index + 1) + ": " + (title.Length > 0 ? title : o.TextKey);
+                return T("选项 ", "Option ", "선택지 ") + (a.Source.Index + 1) + ": " + (title.Length > 0 ? title : o.TextKey);
             }
             case RefKind.TreasureRelic:
-                return T("拿取 ", "Take ") + Text(a.Source.Relic.Title);
+                return T("拿取 ", "Take ", "획득 ") + Text(a.Source.Relic.Title);
             case RefKind.Bundle:
             {
                 IReadOnlyList<CardModel> cards = (IReadOnlyList<CardModel>)a.Source.Object!;
@@ -202,10 +238,10 @@ public static class Labels
                 {
                     names.Add(Card(c));
                 }
-                return T("卡包 ", "Bundle ") + (a.Source.Index + 1) + ": " + string.Join(", ", names);
+                return T("卡包 ", "Bundle ", "카드 묶음 ") + (a.Source.Index + 1) + ": " + string.Join(", ", names);
             }
             case RefKind.ConfirmChoice:
-                return a.Source.Index == 1 ? T("是", "Yes") : T("否", "No");
+                return a.Source.Index == 1 ? T("是", "Yes", "예") : T("否", "No", "아니오");
             default:
                 return a.Source.ToString();
         }
@@ -213,12 +249,12 @@ public static class Labels
 
     private static string SelectVerb(CardSelectKind kind) => kind switch
     {
-        CardSelectKind.HandUpgrade or CardSelectKind.DeckUpgrade => T("升级 ", "Upgrade "),
-        CardSelectKind.DeckTransform => T("变化 ", "Transform "),
-        CardSelectKind.DeckEnchant => T("附魔 ", "Enchant "),
-        CardSelectKind.DeckRemoval => T("移除 ", "Remove "),
-        CardSelectKind.HandDiscard => T("弃掉 ", "Discard "),
-        _ => T("选择 ", "Pick "),
+        CardSelectKind.HandUpgrade or CardSelectKind.DeckUpgrade => T("升级 ", "Upgrade ", "강화 "),
+        CardSelectKind.DeckTransform => T("变化 ", "Transform ", "변화 "),
+        CardSelectKind.DeckEnchant => T("附魔 ", "Enchant ", "인챈트 "),
+        CardSelectKind.DeckRemoval => T("移除 ", "Remove ", "제거 "),
+        CardSelectKind.HandDiscard => T("弃掉 ", "Discard ", "버리기 "),
+        _ => T("选择 ", "Pick ", "선택 "),
     };
 
     public static string Card(CardModel? c)
@@ -246,7 +282,7 @@ public static class Labels
         Creature c = a.Target.Creature;
         if (c.IsPlayer)
         {
-            return T(" -> 自己", " -> self");
+            return T(" -> 自己", " -> self", " -> 자신");
         }
         string name = c.Name;
         int same = 0, mine = 0;
@@ -279,7 +315,7 @@ public static class Labels
     {
         if (d.Context is not MapContext mc || mc.Travelable.Count <= 1)
         {
-            return T("唯一", "only");
+            return T("唯一", "only", "유일");
         }
         int n = mc.Travelable.Count, k = 0;
         for (int i = 0; i < n; i++)
@@ -291,37 +327,37 @@ public static class Labels
         }
         if (n == 2)
         {
-            return k == 0 ? T("左", "left") : T("右", "right");
+            return k == 0 ? T("左", "left", "왼쪽") : T("右", "right", "오른쪽");
         }
         if (n == 3)
         {
-            return k == 0 ? T("左", "left") : k == 1 ? T("中", "middle") : T("右", "right");
+            return k == 0 ? T("左", "left", "왼쪽") : k == 1 ? T("中", "middle", "가운데") : T("右", "right", "오른쪽");
         }
-        return T("左起第", "") + (k + 1) + T("个", Chinese ? "" : (k == 0 ? "st from left" : k == 1 ? "nd from left" : k == 2 ? "rd from left" : "th from left"));
+        return T("左起第", "", "왼쪽에서 ") + (k + 1) + T("个", k == 0 ? "st from left" : k == 1 ? "nd from left" : k == 2 ? "rd from left" : "th from left", "번째");
     }
 
     private static string PointType(MapPointType t) => t switch
     {
-        MapPointType.Unknown => T("未知", "Unknown"),
-        MapPointType.Shop => T("商店", "Shop"),
-        MapPointType.Treasure => T("宝箱", "Treasure"),
-        MapPointType.RestSite => T("火堆", "Rest"),
-        MapPointType.Monster => T("普通怪", "Monster"),
-        MapPointType.Elite => T("精英", "Elite"),
-        MapPointType.Boss => T("Boss", "Boss"),
-        MapPointType.Ancient => T("古神", "Ancient"),
+        MapPointType.Unknown => T("未知", "Unknown", "미지"),
+        MapPointType.Shop => T("商店", "Shop", "상점"),
+        MapPointType.Treasure => T("宝箱", "Treasure", "보물"),
+        MapPointType.RestSite => T("火堆", "Rest", "휴식처"),
+        MapPointType.Monster => T("普通怪", "Monster", "일반 몬스터"),
+        MapPointType.Elite => T("精英", "Elite", "엘리트"),
+        MapPointType.Boss => T("Boss", "Boss", "보스"),
+        MapPointType.Ancient => T("古神", "Ancient", "고대의 존재"),
         _ => t.ToString(),
     };
 
     private static string Reward(Reward r) => r switch
     {
-        GoldReward g => g.Amount + T(" 金币", " gold"),
-        PotionReward p when p.Potion != null => T("药水 ", "potion ") + Text(p.Potion.Title),
-        RelicReward rr when rr.Relic != null => T("遗物 ", "relic ") + Text(rr.Relic.Title),
-        CardReward => T("卡牌奖励", "card reward"),
+        GoldReward g => g.Amount + T(" 金币", " gold", " 골드"),
+        PotionReward p when p.Potion != null => T("药水 ", "potion ", "물약 ") + Text(p.Potion.Title),
+        RelicReward rr when rr.Relic != null => T("遗物 ", "relic ", "유물 ") + Text(rr.Relic.Title),
+        CardReward => T("卡牌奖励", "card reward", "카드 보상"),
         SpecialCardReward s when s._card != null => Card(s._card),
-        CardRemovalReward => T("移除一张牌", "card removal"),
-        CardUpgradeReward => T("升级一张牌", "card upgrade"),
+        CardRemovalReward => T("移除一张牌", "card removal", "카드 1장 제거"),
+        CardUpgradeReward => T("升级一张牌", "card upgrade", "카드 강화"),
         _ => r.GetType().Name,
     };
 
@@ -332,10 +368,10 @@ public static class Labels
             MerchantCardEntry ce when ce.CreationResult != null => Card(ce.CreationResult.Card),
             MerchantRelicEntry re when re.Model != null => Text(re.Model.Title),
             MerchantPotionEntry pe when pe.Model != null => Text(pe.Model.Title),
-            MerchantCardRemovalEntry => T("移除卡牌服务", "card removal"),
+            MerchantCardRemovalEntry => T("移除卡牌服务", "card removal", "카드 제거 서비스"),
             _ => e.GetType().Name,
         };
-        return what + " (" + e.Cost + T("金", "g") + ")";
+        return what + " (" + e.Cost + T("金", "g", "골드") + ")";
     }
 
     private static string Text(LocString? s)
@@ -411,13 +447,13 @@ public static class Labels
         string id = NormalizeCharacterId(canonicalId);
         return id switch
         {
-            "IRONCLAD" => T("铁甲战士", "Ironclad"),
-            "SILENT" => T("静默猎手", "Silent"),
-            "DEFECT" => T("故障机器人", "Defect"),
-            "FOOL" => T("愚者", "Fool"),
-            "REGENT" => T("储君", "Regent"),
-            "NECROBINDER" => T("亡灵契约师", "Necrobinder"),
-            "" => T("未知角色", "Unknown"),
+            "IRONCLAD" => T("铁甲战士", "Ironclad", "아이언클래드"),
+            "SILENT" => T("静默猎手", "Silent", "사일런트"),
+            "DEFECT" => T("故障机器人", "Defect", "디펙트"),
+            "FOOL" => T("愚者", "Fool", "바보"),
+            "REGENT" => T("储君", "Regent", "리젠트"),
+            "NECROBINDER" => T("亡灵契约师", "Necrobinder", "네크로바인더"),
+            "" => T("未知角色", "Unknown", "알 수 없는 캐릭터"),
             _ => id,
         };
     }

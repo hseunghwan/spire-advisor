@@ -155,7 +155,7 @@ public static class Entry
             string version = ReleaseInfoManager.Instance?.ReleaseInfo?.Version ?? "unknown";
             Labels.Detect(Config.Language);
             FrameSource frames = new FrameSource(Path.Combine(ModDir, "vocab"), version);
-            Log.Info($"vocabulary 0x{frames.VocabHash:X8} catalog 0x{unchecked((uint)frames.CatalogHash):X8} for game {version}; language {(Labels.Chinese ? "zh" : "en")}; moddedModels={frames.ModdedModelCount}");
+            Log.Info($"vocabulary 0x{frames.VocabHash:X8} catalog 0x{unchecked((uint)frames.CatalogHash):X8} for game {version}; language {Labels.Code}; moddedModels={frames.ModdedModelCount}");
             tree ??= (SceneTree)Engine.GetMainLoop();
             string lang = LocManager.Instance?.Language ?? "";
             TryLoadFonts(game, lang);
@@ -195,10 +195,12 @@ public static class Entry
     {
         try
         {
-            if (Labels.Chinese || FontManager.NeedsFontSubstitution(lang))
+            if (Labels.Chinese || Labels.Korean || FontManager.NeedsFontSubstitution(lang))
             {
+                // Korean UI needs a Hangul font even when the game itself runs in English (or another non-CJK language).
                 string set = Labels.Chinese
                     ? (lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase) && FontManager.NeedsFontSubstitution(lang) ? lang : "zhs")
+                    : Labels.Korean ? "kor"
                     : lang;
                 Ui.Hud.BodyFont = set == "zhs" ? ResourceLoader.Load<Font>("res://themes/fonts/zhs/source_han_serif_sc_medium_shared.tres") : FontManager.GetSubstituteFont(set, FontType.Regular);
                 Ui.Hud.BoldFont = FontManager.GetSubstituteFont(set, FontType.Bold);

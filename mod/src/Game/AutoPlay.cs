@@ -145,11 +145,11 @@ public sealed class AutoPlay
         _failTrackSig = 0;
     }
 
-    private void TripCircuitBreaker(string reasonZh, string reasonEn)
+    private void TripCircuitBreaker(string reasonZh, string reasonEn, string reasonKo)
     {
         Enabled = false;
         ResetPending();
-        string msg = Labels.Chinese ? reasonZh : reasonEn;
+        string msg = Labels.T(reasonZh, reasonEn, reasonKo);
         Log.Warn("autoplay paused: " + msg);
         OnAutoPaused?.Invoke(msg);
     }
@@ -302,7 +302,8 @@ public sealed class AutoPlay
                 {
                     TripCircuitBreaker(
                         "自动运行已暂停：连续 5 次点击失败，请手动处理当前界面",
-                        "Auto-play paused: 5 consecutive action failures — please handle the current screen");
+                        "Auto-play paused: 5 consecutive action failures — please handle the current screen",
+                        "자동 플레이 일시정지: 5회 연속 클릭 실패 — 현재 화면을 직접 처리해 주세요");
                     return;
                 }
             }
@@ -467,7 +468,8 @@ public sealed class AutoPlay
             {
                 TripCircuitBreaker(
                     $"自动运行已暂停：同一操作连续 5 次未生效（{_plannedLabel}），请手动处理",
-                    $"Auto-play paused: action did not advance after 5 retries ({_plannedLabel})");
+                    $"Auto-play paused: action did not advance after 5 retries ({_plannedLabel})",
+                    $"자동 플레이 일시정지: 같은 행동이 5회 연속 반영되지 않음 ({_plannedLabel}) — 직접 처리해 주세요");
                 return;
             }
         }
@@ -652,7 +654,8 @@ public sealed class AutoPlay
         {
             TripCircuitBreaker(
                 "自动开局已暂停：主菜单连续 3 次启动失败（请检查未揭晓的时间线纪元或存档状态）",
-                "Auto-start paused: 3 consecutive main menu launch failures (check Timeline epochs or save state)");
+                "Auto-start paused: 3 consecutive main menu launch failures (check Timeline epochs or save state)",
+                "자동 시작 일시정지: 메인 메뉴에서 3회 연속 시작 실패 (공개되지 않은 타임라인 시대나 저장 상태를 확인하세요)");
         }
         else
         {

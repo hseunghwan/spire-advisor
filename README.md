@@ -180,7 +180,7 @@ Most timing & behavior settings can be adjusted live in-game via **`F11`** (or t
 | `models_dir` | `""` (auto) | Custom directory for `.pt` checkpoints (empty = `%LOCALAPPDATA%\SpireAdvisor\models`) |
 | `selected_model` | `"auto"` | `"auto"` (auto-match by character) or a manually pinned `.pt` filename (changeable live in `F11` Settings) |
 | `server_device` / `server_python` | `"auto"` / `""` | Device (`auto`/`cuda`/`mps`/`cpu`) & optional explicit `python.exe`/`python3` override for managed server |
-| `language` | `"auto"` | `"auto"` (follow game language), `"zh"`, or `"en"` |
+| `language` | `"auto"` | `"auto"` (follow game language: Chinese → `zh`, Korean → `ko`, others → `en`), `"zh"`, `"en"`, or `"ko"` (한국어) |
 | `scan_interval_ms` | `100` | Decision-point scan interval in ms |
 | `top_n` / `top_p` / `show_combat_extra_rows` | `8` / `1.0` / `true` | Max ranked actions, cumulative probability cutoff (always keeps #1), and combat End-Turn/Potion extra rows |
 | `custom_speed_presets` | `[]` | User-saved named timing templates (all 12 delay/scan values; managed in `F11` Settings) |

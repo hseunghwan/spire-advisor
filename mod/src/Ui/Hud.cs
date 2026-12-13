@@ -361,15 +361,15 @@ public sealed class Hud : IDisposable
 
     public void RefreshLanguage()
     {
-        bool zh = SpireAdvisor.Decisions.Labels.Chinese;
-        _detailBtn.Text = zh ? "详情" : "Details";
-        _detailBtn.TooltipText = zh ? $"切换详细数据 ({_detailKey})" : $"Toggle detailed metrics ({_detailKey})";
-        _collapseBtn.Text = zh ? "收起" : "Fold";
-        _collapseBtn.TooltipText = zh ? $"折叠为迷你悬浮条（按 {_toggleKey} 可完全隐藏）" : $"Collapse to mini pill (press {_toggleKey} to fully hide)";
+        static string L(string zh, string en, string ko) => SpireAdvisor.Decisions.Labels.T(zh, en, ko);
+        _detailBtn.Text = L("详情", "Details", "상세");
+        _detailBtn.TooltipText = L($"切换详细数据 ({_detailKey})", $"Toggle detailed metrics ({_detailKey})", $"상세 수치 켜기/끄기 ({_detailKey})");
+        _collapseBtn.Text = L("收起", "Fold", "접기");
+        _collapseBtn.TooltipText = L($"折叠为迷你悬浮条（按 {_toggleKey} 可完全隐藏）", $"Collapse to mini pill (press {_toggleKey} to fully hide)", $"미니 바로 접기 ({_toggleKey} 키로 완전히 숨김)");
         _settingsBtn.Text = "⚙";
-        _settingsBtn.TooltipText = zh ? $"打开 SpireAdvisor 设置 ({_settingsKey})" : $"Open SpireAdvisor settings ({_settingsKey})";
-        _miniExpandBtn.Text = zh ? "展开" : "Show";
-        _miniExpandBtn.TooltipText = zh ? "展开 SpireAdvisor 面板" : "Expand SpireAdvisor overlay";
+        _settingsBtn.TooltipText = L($"打开 SpireAdvisor 设置 ({_settingsKey})", $"Open SpireAdvisor settings ({_settingsKey})", $"SpireAdvisor 설정 열기 ({_settingsKey})");
+        _miniExpandBtn.Text = L("展开", "Show", "펼치기");
+        _miniExpandBtn.TooltipText = L("展开 SpireAdvisor 面板", "Expand SpireAdvisor overlay", "SpireAdvisor 패널 펼치기");
         _miniSettingsBtn.TooltipText = _settingsBtn.TooltipText;
         UpdateDetailButtonVisual();
         UpdateMiniWinLabel();
@@ -689,23 +689,23 @@ public sealed class Hud : IDisposable
 
     private void UpdateMiniWinLabel()
     {
-        bool zh = SpireAdvisor.Decisions.Labels.Chinese;
+        static string L(string zh, string en, string ko) => SpireAdvisor.Decisions.Labels.T(zh, en, ko);
         _miniWin.Text = _lastPwin.HasValue
-            ? (zh ? "胜率 " : "Win ") + (_lastPwin.Value * 100).ToString("0.0") + "%"
-            : (zh ? "胜率 —" : "Win —");
+            ? L("胜率 ", "Win ", "승률 ") + (_lastPwin.Value * 100).ToString("0.0") + "%"
+            : L("胜率 —", "Win —", "승률 —");
         _miniWin.AddThemeColorOverride("font_color", _lastPwin.HasValue ? WinColor(_lastPwin.Value) : Muted);
     }
 
     public void SetMetrics(double? pwin, double? value, double? hp, double? floors, double? ms)
     {
-        bool zh = SpireAdvisor.Decisions.Labels.Chinese;
+        static string L(string zh, string en, string ko) => SpireAdvisor.Decisions.Labels.T(zh, en, ko);
         _lastPwin = pwin;
-        _win.Text = pwin.HasValue ? (zh ? "胜率 " : "P(win) ") + (pwin.Value * 100).ToString("0.0") + "%" : (zh ? "胜率 —" : "P(win) —");
+        _win.Text = pwin.HasValue ? L("胜率 ", "P(win) ", "승률 ") + (pwin.Value * 100).ToString("0.0") + "%" : L("胜率 —", "P(win) —", "승률 —");
         _win.AddThemeColorOverride("font_color", pwin.HasValue ? WinColor(pwin.Value) : Muted);
         _value.Text = value.HasValue ? "V " + value.Value.ToString("0.000") : "";
         _hp.Visible = hp.HasValue;
-        _hp.Text = hp.HasValue ? (zh ? "战后HP " : "HP after ") + (hp.Value * 100).ToString("0") + "%" : "";
-        _floors.Text = floors.HasValue ? (zh ? "剩余 " : "floors ") + floors.Value.ToString("0.0") + (zh ? " 层" : "") : "";
+        _hp.Text = hp.HasValue ? L("战后HP ", "HP after ", "전투 후 HP ") + (hp.Value * 100).ToString("0") + "%" : "";
+        _floors.Text = floors.HasValue ? L("剩余 ", "floors ", "남은 층 ") + floors.Value.ToString("0.0") + L(" 层", "", "") : "";
         _latency.Text = ms.HasValue ? ms.Value.ToString("0") + " ms" : "";
         UpdateMiniWinLabel();
     }
